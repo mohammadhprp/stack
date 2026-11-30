@@ -74,7 +74,7 @@ Each result includes:
 - **Code Snippets** — Number of available code examples
 - **Source Reputation** — Authority indicator (High, Medium, Low, or Unknown)
 - **Benchmark Score** — Quality indicator (100 is the highest score)
-- **Versions** — List of versions if available. Use one of those versions if the user provides a version in their query. The format is `/org/project/version`.
+- **Versions** — Indexed versions, when available. If the project or question specifies a version or range, pass it with `--tag`; Context7 selects the indexed version that covers it.
 
 ### Selection process
 
@@ -89,19 +89,19 @@ Each result includes:
 4. If no good matches exist, clearly state this and suggest query refinements
 5. For ambiguous queries, request clarification before proceeding with a best-guess match
 
-### Version-specific IDs
+### Version-specific queries
 
-If the user mentions a specific version, use a version-specific library ID:
+If the project or user specifies a version, pass it with `--tag`:
 
 ```bash
 # General (latest indexed)
 npx ctx7@latest docs /vercel/next.js "How to set up app router"
 
 # Version-specific
-npx ctx7@latest docs /vercel/next.js/v16.2.9 "How to set up app router"
+npx ctx7@latest docs /vercel/next.js "How to set up app router" --tag 16.2.9
 ```
 
-The available versions are listed in the `library` command output. Use the closest match to what the user specified.
+Pass the actual version or range (for example, `--tag '^16.2.9'`) even if it is missing from the `library` output. Verify the version returned before relying on version-sensitive details.
 
 ## Step 2: Query Documentation
 
@@ -167,4 +167,4 @@ Do not silently fall back to training data — always tell the user why Context7
 
 ## Source
 
-Adapted from [Context7's find-docs](https://github.com/upstash/context7/blob/018a603bc99d4cd21feaac1021501185d092ac09/skills/find-docs/SKILL.md).
+Adapted from [Context7's find-docs](https://github.com/upstash/context7/blob/dd443f807fb8d4d54ed05ffde176b21c159530ae/skills/find-docs/SKILL.md).
