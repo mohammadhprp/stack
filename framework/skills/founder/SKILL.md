@@ -8,6 +8,8 @@ license: MIT
 
 A consolidated skill for founder and business work. Every concern is covered by one reference file, and this file routes you to the right one. Each reference is a self-contained procedure: read it, follow its workflow, then run its own quality checklist.
 
+Adapted from [Ognjen Gatalo's founder-skills](https://github.com/ognjengt/founder-skills/tree/a45931cad934dc6243a68f905485467935a4ad9a/skills). See [LICENSE](LICENSE).
+
 ## How to Apply
 
 1. Map the request to the concerns in the index below. One request can map to several references (a launch, for example, needs `go-to-market-plan` plus copy and outreach).
