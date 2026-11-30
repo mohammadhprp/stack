@@ -18,4 +18,4 @@ See [examples](examples.md) for interview rounds and a documentation update.
 
 ## Source
 
-Adapted from Matt Pocock's [grill-with-docs](https://github.com/mattpocock/skills/blob/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/engineering/grill-with-docs/SKILL.md), [grilling](https://github.com/mattpocock/skills/blob/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/productivity/grilling/SKILL.md), and [domain-modeling](https://github.com/mattpocock/skills/tree/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/engineering/domain-modeling). See [LICENSE](LICENSE).
+Adapted from Matt Pocock's [grill-with-docs](https://github.com/mattpocock/skills/blob/9d775f407fb793553675fbe2c12749c89263825d/skills/engineering/grill-with-docs/SKILL.md), [grilling](https://github.com/mattpocock/skills/blob/9d775f407fb793553675fbe2c12749c89263825d/skills/productivity/grilling/SKILL.md), and [domain-modeling](https://github.com/mattpocock/skills/tree/9d775f407fb793553675fbe2c12749c89263825d/skills/engineering/domain-modeling). See [LICENSE](LICENSE).
