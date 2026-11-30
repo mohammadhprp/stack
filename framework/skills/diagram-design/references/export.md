@@ -1,24 +1,22 @@
-# Export to PNG / SVG
+# Export to PNG / SVG / PDF
 
-Convert a generated diagram HTML file into a portable `.svg` and/or `.png` next to it. **Manual only — never run unprompted.**
+Convert a generated diagram HTML file to the requested `.svg`, `.png`, or `.pdf`. Use the destination and overwrite rules in [the skill](../SKILL.md). **Manual only — never run unprompted.**
 
 ## Trigger
 
 Load this file when:
 
-- The user invokes `/diagram-design:export-diagram <html-file>` (the plugin's slash command — defined in `commands/export-diagram.md` at the repo root).
-- The user asks in natural language to export, save, rasterize, convert, or download a diagram in `.svg` or `.png` form. Typical phrasings:
+- The user asks to export, save, rasterize, convert, or download a diagram in `.svg`, `.png`, or `.pdf` form. Typical phrasings:
   - "export this as PNG"
   - "save as SVG"
   - "give me a PNG of that diagram"
   - "rasterize it"
   - "convert to png and svg"
-
-The slash command is a thin wrapper that delegates here — both paths run the same procedure below.
+  - "export as a print-ready PDF"
 
 ## Scope
 
-Both formats are **diagram-only** — just the `<svg>` node. Editorial wrappers (header, summary cards, footer in `-full` variants) are intentionally dropped: the export deliverable is the diagram itself, suitable for Figma, slides, social cards, or blog images.
+All three formats are **diagram-only** by default — just the `<svg>` node. PDF can retain the editorial wrapper with `--full-page`.
 
 The SVG-only export keeps the source `<title>` and `<desc>` with the diagram. Their per-diagram and per-variant prefixed IDs keep accessible names unique when several figures share a page.
 
@@ -327,6 +325,21 @@ The helper's overflow release matters for the wide presets. `min-width` equals t
 ### Output naming
 
 `example-architecture.html` → `example-architecture.png`, written next to the source. Honour explicit user-provided paths. The rasterizer encodes the absolute source path as a file URI, so literal `#` and `%` characters in filenames remain filename content.
+
+## PDF export procedure
+
+Render the original HTML with Playwright Chromium into a single-page vector `.pdf` so text stays selectable and lines stay sharp at any zoom level. Reuses the same Playwright detection rule above — never auto-install Playwright.
+
+Invoke the packaged helper by its absolute path under the resolved skill directory:
+
+```
+python3 <skill-dir>/scripts/export_pdf.py <src.html> [<out.pdf>] [--page-size a4|a3|letter] [--full-page]
+```
+
+- **Default (exact viewBox bounds, diagram-only):** Requests `?motion=static`, awaits `document.fonts.ready` (with the same 15 s `networkidle` timeout and `window.stop()` stalled-webfont fallback warning as `export_png.py`), verifies `[data-motion-root]` is `data-frame="static"`, keeps screen media colors with `print_background=True` so dark skins retain their palette, isolates the first top-level `<svg>` at 1 CSS px per viewBox unit, and writes a zero-margin single-page vector PDF.
+- **`--page-size a4|a3|letter`:** Switches to print media and fits the diagram cleanly onto a landscape A4, A3, or US Letter sheet with 10 mm margins.
+- **`--full-page`:** Retains the editorial header, summary cards, and footer from `-full` variants while removing motion controls and decorative overlays. With `--page-size`, the whole layout is scaled down to fit the same sheet, so it still prints on one page.
+- **Refusals (exit 2):** Refuses missing files, gallery `assets/index.html`, files without an `<svg>`, and root `<svg>` elements lacking a nonzero finite `viewBox`.
 
 ## Sizing the export
 

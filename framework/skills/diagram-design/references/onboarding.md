@@ -177,11 +177,11 @@ The receipt is required when the user says “match this site,” “use their b
 
 Before overwriting a still-pristine guide, create the recoverable `default` snapshot if it does not exist, following [`profiles.md`](profiles.md). Retain the pre-diff body for that snapshot; never snapshot newly customized tokens as `default`.
 
-Write the new tokens to `style-guide.md`. Suggest running the `/regenerate-examples` flow (if it exists) or rebuilding one example to verify the new skin reads cleanly.
+Write the approved tokens to `$OUTPUT_DIR/style-guide.md`. Use a bundled example such as `assets/example-flowchart.html` as the starting point for a preview in `$OUTPUT_DIR`.
 
 After onboarding, the user should:
 
-1. Open `assets/index.html` (gallery) and confirm the new palette feels coherent across all 51 visual types.
+1. Open the generated preview and confirm the new palette reads cleanly.
 2. If any type looks off, they usually need to tune `muted` (often too dark or too light against the new `paper`).
 
 ---

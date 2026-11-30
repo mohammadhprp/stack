@@ -134,7 +134,10 @@ def _er_tokens(tokens: dict[str, object]) -> str:
     """
     ordered = sorted(tokens, key=len, reverse=True)
     return "|".join(
-        _ER_TOKEN_CONTEXT.get(token, "(?a:" + re.escape(token) + (r"\b" if token[-1].isalnum() else "") + ")")
+        _ER_TOKEN_CONTEXT.get(
+            token,
+            "(?a:" + re.escape(token) + (r"\b" if token[-1].isalnum() else "") + ")",
+        )
         for token in ordered
     )
 
@@ -213,10 +216,16 @@ class Diagram:
     )
     points: list[dict[str, Any]] = field(default_factory=list)
     discarded: dict[str, int] = field(
-        default_factory=lambda: {"style_directives": 0, "click_handlers": 0, "config_directives": 0}
+        default_factory=lambda: {
+            "style_directives": 0,
+            "click_handlers": 0,
+            "config_directives": 0,
+        }
     )
     _nodes_by_id: dict[str, Node] = field(default_factory=dict, init=False, repr=False)
-    _state_descriptions: dict[str, list[str]] = field(default_factory=dict, init=False, repr=False)
+    _state_descriptions: dict[str, list[str]] = field(
+        default_factory=dict, init=False, repr=False
+    )
 
     @property
     def node_map(self) -> dict[str, Node]:
@@ -338,7 +347,7 @@ def clean_label(value: str) -> str:
     text = re.sub(r"\*\*(.*?)\*\*", r"\1", text)
     text = re.sub(r"__(.*?)__", r"\1", text)
     text = re.sub(r"(?<!\w)[*_](.*?)[*_](?!\w)", r"\1", text)
-    text = text.replace("\\\"", '"').replace("\\'", "'")
+    text = text.replace('\\"', '"').replace("\\'", "'")
     text = _mermaid_entity_references(text)
     text = html.unescape(text)
     return "\n".join(part.strip() for part in text.splitlines()).strip()
@@ -351,9 +360,7 @@ def _read_bounded(path: Path) -> str:
     except OSError as error:
         _fail(f"{path}: {error}")
     if len(data) > MAX_SOURCE_BYTES:
-        _fail(
-            f"source exceeds the {MAX_SOURCE_BYTES // (1024 * 1024)} MiB limit"
-        )
+        _fail(f"source exceeds the {MAX_SOURCE_BYTES // (1024 * 1024)} MiB limit")
     try:
         return data.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -377,16 +384,22 @@ def load_blocks(path: Path) -> list[SourceBlock]:
     for line_number, line in enumerate(lines, 1):
         if start is None:
             match = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
-            if (match and not (match.group(1)[0] == "`" and "`" in match.group(2))
-                    and (match.group(2).strip().casefold() == "mermaid"
-                         or re.match(r"^ {0,3}[`~]", line))):
+            if (
+                match
+                and not (match.group(1)[0] == "`" and "`" in match.group(2))
+                and (
+                    match.group(2).strip().casefold() == "mermaid"
+                    or re.match(r"^ {0,3}[`~]", line)
+                )
+            ):
                 start = line_number + 1
                 fence = match.group(1)
                 capture = match.group(2).strip().casefold() == "mermaid"
                 content = []
             continue
-        if (re.match(rf"^\s*{re.escape(fence[0])}{{{len(fence)},}}\s*$", line)
-                and (capture or re.match(r"^ {0,3}[`~]", line))):
+        if re.match(rf"^\s*{re.escape(fence[0])}{{{len(fence)},}}\s*$", line) and (
+            capture or re.match(r"^ {0,3}[`~]", line)
+        ):
             if capture:
                 blocks.append(SourceBlock(len(blocks), "\n".join(content), start))
             start = None
@@ -452,6 +465,14 @@ def _prepared_lines(block: SourceBlock) -> tuple[list[tuple[int, str]], int]:
     return prepared, config_directives
 
 
+FLOWCHART_HEADER = re.compile(
+    r"^\s*(flowchart-elk|flowchart|graph)"
+    r"(?:[ \t]+(TD|TB|LR|RL|BT)\b|[ \t]+([<>^v])(?![\w-])|$)",
+    re.I,
+)
+ARROW_DIRECTIONS = {"<": "RL", ">": "LR", "^": "BT", "v": "TB"}
+
+
 def _kind_and_direction(
     lines: list[tuple[int, str]],
 ) -> tuple[str, str, int]:
@@ -459,9 +480,17 @@ def _kind_and_direction(
         text = raw.strip()
         if not text:
             continue
-        match = re.match(r"^(flowchart|graph)\s+(TD|TB|LR|RL|BT)\b", text, re.I)
+        match = FLOWCHART_HEADER.match(text)
         if match:
-            return "flowchart", match.group(2).upper(), position
+            word, arrow = match.group(2), match.group(3)
+            direction = (
+                word.upper()
+                if word
+                else ARROW_DIRECTIONS[arrow.lower()]
+                if arrow
+                else "TB"
+            )
+            return "flowchart", direction, position
         if re.match(r"^sequenceDiagram\b", text, re.I):
             return "sequenceDiagram", "LR", position
         if re.match(r"^stateDiagram(?:-v2)?(?![\w-])", text, re.I):
@@ -472,9 +501,7 @@ def _kind_and_direction(
             return "quadrant", "TD", position
         token = text.split(maxsplit=1)[0]
         if token.casefold() in UNSUPPORTED_KINDS:
-            _fail(
-                f"unsupported diagram kind: `{token}` (supported: {SUPPORTED_KINDS})"
-            )
+            _fail(f"unsupported diagram kind: `{token}` (supported: {SUPPORTED_KINDS})")
         _fail(f"not a Mermaid file at line {line_number}")
     _fail("not a Mermaid file")
 
@@ -485,7 +512,7 @@ def _kind_and_direction(
 # quotes do delimit values (`label: '['`), so the scanners switch to the
 # attribute quote set inside one. They count open `@{` entries alongside the
 # bracket stack, so that test stays constant-time at any nesting depth.
-FLOWCHART_QUOTES = "\"`"
+FLOWCHART_QUOTES = '"`'
 ATTRIBUTE_QUOTES = "\"'`"
 ATTRIBUTE_OPEN = "@{"
 
@@ -781,11 +808,13 @@ def _operator_style(token: str) -> tuple[str, str, bool, bool]:
         # `A ~~~ B` is an invisible link: it only places B near A.
         return "invisible", "none", False, True
     style = "dashed" if "." in token else "thick" if "=" in token else "solid"
-    arrowhead = "cross" if token.endswith("x") else "circle" if token.endswith("o") else "arrow"
+    arrowhead = (
+        "cross" if token.endswith("x") else "circle" if token.endswith("o") else "arrow"
+    )
     undirected = ">" not in token and not token.endswith(("x", "o"))
-    bidirectional = (
-        token.startswith("<") and token.endswith(">")
-    ) or (token.startswith(("x", "o")) and token.endswith(("x", "o")))
+    bidirectional = (token.startswith("<") and token.endswith(">")) or (
+        token.startswith(("x", "o")) and token.endswith(("x", "o"))
+    )
     return style, arrowhead, bidirectional, undirected
 
 
@@ -918,7 +947,9 @@ def _endpoint_group(
             return None
         node_id, label, shape = parsed
         # A link token outside any shape means a link that did not parse.
-        if shape != "asymmetric" and re.search(r"--|==|-\.|\s[-=][xo]", _top_level_mask(raw)):
+        if shape != "asymmetric" and re.search(
+            r"--|==|-\.|\s[-=][xo]", _top_level_mask(raw)
+        ):
             return None
         diagram.add_node(node_id, label, shape, parent)
         identifiers.append(node_id)
@@ -1111,8 +1142,12 @@ def _parse_sequence(
                 "actor" if kind == "actor" else "lifeline",
             )
             continue
-        if (re.match(r"^rect\s+", text, re.I) and message_re.match(text) is None
-                and re.match(r"^rect\s+(?:<<--?>>|--?>>|--?>|--?\)|--?x)", text, re.I) is None):
+        if (
+            re.match(r"^rect\s+", text, re.I)
+            and message_re.match(text) is None
+            and re.match(r"^rect\s+(?:<<--?>>|--?>>|--?>|--?\)|--?x)", text, re.I)
+            is None
+        ):
             fragment_stack.append(None)
             continue
         fragment = re.match(r"^(alt|opt|loop|par|critical|break)\b\s*(.*)$", text, re.I)
@@ -1138,12 +1173,16 @@ def _parse_sequence(
             continue
         if lowered.startswith(("activate ", "deactivate ", "+", "-")):
             continue
-        numbering = re.match(r"^autonumber(?:\s+(off)|\s+(\d+)(?:\s+(\d+))?)?$", text, re.I)
+        numbering = re.match(
+            r"^autonumber(?:\s+(off)|\s+(\d+)(?:\s+(\d+))?)?$", text, re.I
+        )
         if numbering:
             off, start, step = numbering.groups()
             entry = {"line": line_number, "off": bool(off)}
             if not off:
-                if any(len(value or "") > MAX_AUTONUMBER_DIGITS for value in (start, step)):
+                if any(
+                    len(value or "") > MAX_AUTONUMBER_DIGITS for value in (start, step)
+                ):
                     _fail(
                         f"autonumber value exceeds {MAX_AUTONUMBER_DIGITS} digits "
                         f"at line {line_number}"
@@ -1259,7 +1298,13 @@ def _parse_state(
         alias = re.match(r'^state\s+"(.*?)"\s+as\s+([\w.:-]+)\s*(\{)?$', text, re.I)
         if alias:
             label, node_id, opening = alias.groups()
-            diagram.add_node(node_id, clean_label(label), "container" if opening else "state", parent, container=bool(opening))
+            diagram.add_node(
+                node_id,
+                clean_label(label),
+                "container" if opening else "state",
+                parent,
+                container=bool(opening),
+            )
             # A renaming alias discards earlier descriptions; later ones build on it.
             if node_id not in pending_descriptions:
                 descriptions.pop(node_id, None)
@@ -1271,7 +1316,10 @@ def _parse_state(
         )
         if stereotype:
             diagram.add_node(
-                stereotype.group(1), stereotype.group(1), stereotype.group(2).casefold(), parent
+                stereotype.group(1),
+                stereotype.group(1),
+                stereotype.group(2).casefold(),
+                parent,
             )
             continue
         if "-->" in text:
@@ -1292,7 +1340,9 @@ def _parse_state(
             node_id, label = description.group(1), clean_label(description.group(2))
             if node_id not in descriptions:
                 existing = diagram.node_map.get(node_id)
-                descriptions[node_id] = [existing.label] if existing and existing.label != node_id else []
+                descriptions[node_id] = (
+                    [existing.label] if existing and existing.label != node_id else []
+                )
             descriptions[node_id].append(label)
             diagram.add_node(node_id, label, "state", parent)
             pending_descriptions[node_id] = descriptions[node_id]
@@ -1351,9 +1401,21 @@ def _parse_er(
             continue
         edge = relationship.match(text)
         if edge and _er_entity(edge.group(1)) and _er_entity(edge.group(5)):
-            source_token, left, link, right, target_token, relationship_label = edge.groups()
-            source = _er_table(diagram, aliased_names, _er_entity(source_token), _er_label(source_token)).id
-            target = _er_table(diagram, aliased_names, _er_entity(target_token), _er_label(target_token)).id
+            source_token, left, link, right, target_token, relationship_label = (
+                edge.groups()
+            )
+            source = _er_table(
+                diagram,
+                aliased_names,
+                _er_entity(source_token),
+                _er_label(source_token),
+            ).id
+            target = _er_table(
+                diagram,
+                aliased_names,
+                _er_entity(target_token),
+                _er_label(target_token),
+            ).id
             separator = ER_IDENTIFICATIONS[link.casefold()]
             left = ER_CARDINALITIES[left.casefold()][0]
             right = ER_CARDINALITIES[right.casefold()][1]
@@ -1493,9 +1555,7 @@ def _quadrant_point(text: str) -> tuple[str, str, str, str] | None:
     return label, suffix, after[:close], after[close + 1 :]
 
 
-def _parse_quadrant_statement(
-    diagram: Diagram, line_number: int, raw: str
-) -> None:
+def _parse_quadrant_statement(diagram: Diagram, line_number: int, raw: str) -> None:
     text = raw.strip()
     if not text:
         return
@@ -1512,7 +1572,9 @@ def _parse_quadrant_statement(
         return
     axis = re.match(r"^(x-axis|y-axis)\b\s*(.*)$", text, re.I)
     if axis:
-        target = diagram.x_axis if axis.group(1).casefold() == "x-axis" else diagram.y_axis
+        target = (
+            diagram.x_axis if axis.group(1).casefold() == "x-axis" else diagram.y_axis
+        )
         # Split at the first arrow outside double quotes, as points do, so a
         # quoted label such as "Draft --> Ready" stays whole.
         body = axis.group(2)
@@ -1585,7 +1647,7 @@ def parse_block(block: SourceBlock) -> Diagram:
         # `graph TD; A-->B;` is valid: statements may follow the header's
         # semicolon on the same line, so keep them as the first statement.
         line_number, header = lines[header_position]
-        rest = re.match(r"^\s*(?:flowchart|graph)\s+(?:TD|TB|LR|RL|BT)\b", header, re.I)
+        rest = FLOWCHART_HEADER.match(header)
         tail = header[rest.end() :].lstrip() if rest else ""
         if tail.startswith(";"):
             lines[header_position] = (line_number, header[: rest.end()])
@@ -1597,7 +1659,10 @@ def parse_block(block: SourceBlock) -> Diagram:
         if tail.startswith(";"):
             tail = tail[1:]
         if tail:
-            lines[header_position] = (line_number, header[: rest.end()] if rest else header)
+            lines[header_position] = (
+                line_number,
+                header[: rest.end()] if rest else header,
+            )
             lines.insert(header_position + 1, (line_number, tail))
     diagram = Diagram(block.index, kind, block.source_line, direction=direction)
     diagram.discarded["config_directives"] = config_directives
@@ -1705,11 +1770,20 @@ def analyze(diagram: Diagram) -> dict[str, Any]:
         )[:5]
         if node.in_degree + node.out_degree > 0
     ]
-    entry_points = [name(node) for node in leaves if node.out_degree and not node.in_degree]
-    terminals = [name(node) for node in leaves if node.in_degree and not node.out_degree]
-    orphans = [name(node) for node in leaves if not node.in_degree and not node.out_degree]
+    entry_points = [
+        name(node) for node in leaves if node.out_degree and not node.in_degree
+    ]
+    terminals = [
+        name(node) for node in leaves if node.in_degree and not node.out_degree
+    ]
+    orphans = [
+        name(node) for node in leaves if not node.in_degree and not node.out_degree
+    ]
     candidates = {
-        "flowchart": ["flowchart" if shapes.get("rhombus") else "architecture", "architecture"],
+        "flowchart": [
+            "flowchart" if shapes.get("rhombus") else "architecture",
+            "architecture",
+        ],
         "sequenceDiagram": ["sequence"],
         "stateDiagram-v2": ["state machine"],
         "erDiagram": ["ER / data model"],
@@ -1762,15 +1836,11 @@ def _escape_table(text: str) -> str:
     return _escape_markdown(text.replace("\n", " ⏎ "))
 
 
-def _block_summary(block: SourceBlock, selected: list[Diagram]) -> str:
-    """One header entry. A block that was not selected is parsed only to
-    describe it, so a failure there is listed instead of ending the run."""
-    diagram = next((item for item in selected if item.index == block.index), None)
+def _block_summary(block: SourceBlock, selected_by_index: dict[int, Diagram]) -> str:
+    """Describe selected blocks without parsing unselected source."""
+    diagram = selected_by_index.get(block.index)
     if diagram is None:
-        try:
-            diagram = parse_block(block)
-        except ExtractError as error:
-            return f"[{block.index}] unparsed: {_escape_markdown(str(error))}"
+        return f"[{block.index}] not selected"
     if diagram.kind == "quadrant":
         return f"[{diagram.index}] {diagram.kind} ({len(diagram.points)}p)"
     return f"[{diagram.index}] {diagram.kind} ({len(diagram.nodes)}n/{len(diagram.edges)}e)"
@@ -1782,7 +1852,9 @@ REGION_KEYWORDS = {"alt": "else", "par": "and", "critical": "option"}
 
 def _fragment_digest(item: dict[str, Any]) -> str:
     keyword = REGION_KEYWORDS.get(item["kind"], "else")
-    parts = [item["label"] or "unlabeled"] + [f"{keyword}: {region or 'unlabeled'}" for region in item["regions"]]
+    parts = [item["label"] or "unlabeled"] + [
+        f"{keyword}: {region or 'unlabeled'}" for region in item["regions"]
+    ]
     return " | ".join(_escape_table(part) for part in parts)
 
 
@@ -1817,9 +1889,10 @@ def digest(
     max_rows: int,
 ) -> str:
     output = [f"# Mermaid IR — {path.name}", ""]
+    selected_by_index = {diagram.index: diagram for diagram in selected}
     output.append(
         f"{len(blocks)} diagram(s): "
-        + ", ".join(_block_summary(block, selected) for block in blocks)
+        + ", ".join(_block_summary(block, selected_by_index) for block in blocks)
     )
     for diagram in selected:
         info = analyze(diagram)
@@ -1848,7 +1921,8 @@ def digest(
             )
         if diagram.fragments:
             fragments = ", ".join(
-                f"{item['kind']}({_fragment_digest(item)})" for item in diagram.fragments
+                f"{item['kind']}({_fragment_digest(item)})"
+                for item in diagram.fragments
             )
             output.append(f"- fragments: {fragments}")
         if diagram.autonumber:
@@ -1886,7 +1960,9 @@ def digest(
             for group in info["collapsible_groups"]:
                 output.append(
                     f"  - {_escape_markdown(group['label'])} — {group['children']} children: "
-                    + ", ".join(_escape_markdown(label) for label in group["child_labels"])
+                    + ", ".join(
+                        _escape_markdown(label) for label in group["child_labels"]
+                    )
                 )
 
         if diagram.kind == "quadrant":

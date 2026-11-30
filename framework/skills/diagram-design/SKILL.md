@@ -1,9 +1,9 @@
 ---
 name: diagram-design
-description: Create branded architecture, architecture delta, IT current-state, flowchart, sequence, state machine, ER/data model, steps, timeline, swimlane, quadrant, radar/spider, polar chart (polar/radial lollipop), loop/flywheel, nested, tree, org chart, layer stack, exploded axonometric, axonometric plan, Venn, pyramid/funnel, treemap and marimekko, unit grid, heatmap, bar and dumbbell, waterfall, line (slopegraph, ridgeline, streamgraph, bump), Gantt and scatter charts (bubble, beeswarm, box plot), high-level, process, medallion, data flow, DP integration, DP security matrix, Sankey, fishbone, Wardley map, kanban, user journey, service blueprint, deployment, dependency graph (arc diagram), UML class, story map, database schema, SBGN, requirement traceability, event modeling, or schedule network diagrams as HTML/SVG/PNG, with .drawio, Mermaid, .excalidraw, and PlantUML import, plus lifecycle phase maps, block decomposition trees, and onboarding guidance.
+description: Create branded architecture, architecture delta, IT current-state, flowchart, sequence, state machine, ER/data model, steps, timeline, Git graph, swimlane, quadrant, radar/spider, polar chart (polar/radial lollipop), loop/flywheel, nested, tree, org chart, layer stack, exploded axonometric, axonometric plan, Venn, pyramid/funnel, treemap and marimekko, unit grid, heatmap, bar and dumbbell, waterfall, line (slopegraph, ridgeline, streamgraph, bump), Gantt and scatter charts (bubble, beeswarm, box plot), high-level, process, medallion, data flow, DP integration, DP security matrix, Sankey, fishbone, Wardley map, kanban, user journey, service blueprint, deployment, dependency graph (arc diagram), UML class, story map, database schema, SBGN, requirement traceability, event modeling, or schedule network diagrams as HTML/SVG/PNG/PDF, with .drawio, Mermaid, .excalidraw, and PlantUML import, plus lifecycle phase maps, block decomposition trees, and onboarding guidance.
 license: MIT
 metadata:
-  version: "2.6.168"
+  version: "2.6.181"
 ---
 
 # Diagram Design
@@ -28,17 +28,17 @@ guide is `$OUTPUT_DIR/style-guide.md`. Profiles use
 `~/.stack/diagram-design/profiles/`; project markers are opt-in. These Stack paths
 override paths in upstream examples, including copied-in style-guide procedures.
 
-The eight bundled Python helpers cover source extraction, SVG export, PNG export,
+The nine bundled Python helpers cover source extraction, SVG/PNG/PDF export,
 geometry verification, and installed self-checks. Other `verify-*.py`, `test-*.py`, `lint-*.py`, and build
 scripts mentioned by upstream references are repository-maintenance tooling,
 not installed commands. Do not invent their paths or require an upstream checkout.
 Use `scripts/self_check.py` and `scripts/verify_geometry.py` and report their limits. Python 3 runs the stdlib tools;
-PNG export additionally requires an already available Playwright/Chromium setup.
+PNG and PDF export additionally require an already available Playwright/Chromium setup.
 Do not install dependencies or launch a browser without task authorization.
 
 Create diagrams as self-contained HTML files with inline SVG and an editorial design system.
 
-Fifty-one visual types. Semantic patterns describe behavior; type references describe layout.
+Fifty-two visual types. Semantic patterns describe behavior; type references describe layout.
 
 ---
 
@@ -79,7 +79,7 @@ Applied to schematics:
 
 ## 2. When to Use
 
-Use for any of the 51 visual types (§3) when a reader will learn more from a visual than from prose, a table, or a bulleted list.
+Use for any of the 52 visual types (§3) when a reader will learn more from a visual than from prose, a table, or a bulleted list.
 
 **Don't use for:**
 
@@ -110,7 +110,7 @@ When behavior, state, enforcement, or risk carries the meaning, first load [`ref
 
 The pattern owns semantic primitives and its tighter budget; the type owns layout grammar. Use [`references/animation.md`](references/animation.md) only when motion is requested or materially clarifies ordered change; static remains the default.
 
-### Visual-type guide (51)
+### Visual-type guide (52)
 
 | If you're showing… | Use | Reference |
 |---|---|---|
@@ -123,6 +123,7 @@ The pattern owns semantic primitives and its tighter budget; the type owns layou
 | Entities + fields + relationships | **ER / data model** | [type-er.md](references/type-er.md) |
 | A short ordered method with numbered stages, icons, and brief explanations | **Steps** | [type-steps.md](references/type-steps.md) |
 | Events positioned in time | **Timeline** | [type-timeline.md](references/type-timeline.md) |
+| Branching models, release and hotfix flows, backports, rebase vs merge | **Git graph** | [type-git-graph.md](references/type-git-graph.md) |
 | Cross-functional process with handoffs | **Swimlane** | [type-swimlane.md](references/type-swimlane.md) |
 | Two-axis positioning / prioritization | **Quadrant** | [type-quadrant.md](references/type-quadrant.md) |
 | Multiple entities scored across 3–5 quantitative criteria | **Radar / Spider** | [type-radar.md](references/type-radar.md) |
@@ -196,6 +197,7 @@ These mark "AI slop" schematics of any type:
 | Shadow on any element | Shadows are out. Borders are in. |
 | `rounded-2xl` on boxes | Max radius 6–10px or none |
 | Coral on every "important" node | Coral is 1–2 editorial accents, not a signaling system |
+| Essential content hidden behind hover or `:target` panels | The default frame must carry every fact for export, print, and embeds. See [animation](references/animation.md). |
 | Reproducing Mermaid's renderer layout | Imports automatic spacing and routing instead of making an editorial layout |
 | Any breach of the six §6 connector rules | Automatic fail: diagonal slants, labels touching their stroke, masks clipped by a later node, overlapping paths, shared attach points, transit behind a non-endpoint box |
 
@@ -408,12 +410,12 @@ Every diagram is an accessible figure by default (long form: [primitives-core.md
 5. `<desc>` is one sentence about the content, not the geometry.
 6. Decorative-only SVG, such as the glyphs in `assets/icons.html`, carries `aria-hidden="true"` instead.
 
-### Exporting to PNG / SVG
+### Exporting to PNG / SVG / PDF
 
-When the user asks to export, save, rasterize, or convert a generated diagram to `.png` or `.svg`, load [`references/export.md`](references/export.md) and follow the procedure there. Run the packaged helpers `scripts/export_svg.py` and `scripts/export_png.py`; the reference owns their arguments and availability checks. Both formats deliver the diagram only (the `<svg>` node) — editorial wrappers like cards and headers are dropped by design. Export is **manual** — never produce export files unprompted. The scratch preview from the render-and-look step (§10) is not an export: it stays in a temporary folder.
+When the user asks to export, load [`references/export.md`](references/export.md) and use the packaged helper for the requested format: `scripts/export_svg.py`, `scripts/export_png.py`, or `scripts/export_pdf.py`. Each delivers the diagram only by default; PDF's `--full-page` can include the editorial wrapper. Export is **manual** — never produce export files unprompted. The scratch preview from the render-and-look step (§10) stays in a temporary folder.
 
 For an imported diagram, pixel dimensions come from the `viewBox` × scale factor, so its size decision belongs to §11, not to export. For any diagram that needs an exact frame (an OG card or a slide image), see [`export.md` § Sizing the export](references/export.md).
 
 ## Source
 
-Synced from [cathrynlavery/diagram-design 2.6.168](https://github.com/cathrynlavery/diagram-design/tree/d74d8c2d0c78a9e1efd43137f6a9a51182a8b5f0/skills/diagram-design), MIT. Stack keeps project branding outside the installation and distinguishes packaged tools from upstream repository checks.
+Synced from [cathrynlavery/diagram-design 2.6.181](https://github.com/cathrynlavery/diagram-design/tree/795eec47fd376e5dda0b9e056a49520060cd2f13/skills/diagram-design), MIT. Stack keeps project branding outside the installation and distinguishes packaged tools from upstream repository checks.
