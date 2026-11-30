@@ -1,11 +1,11 @@
-# Scout Full-Text Search
+# Scout Search
 
 ## Documentation First
 
-**Always use `search-docs` before writing Scout code.** The documentation covers every engine, configuration option, and edge case in detail. This skill teaches you how to navigate Scout — the docs have the implementation specifics.
+Check the installed Laravel and Scout versions before writing Scout code. Use `search-docs` or the official docs matching the installed version for engine-specific configuration and API details.
 
 ```
-search-docs(queries: ["Scout installation"], packages: ["laravel/framework@12.x"])
+search-docs(queries: ["Scout installation"], packages: ["laravel/framework"])
 ```
 
 The Scout docs live under the `laravel/framework` package — not `laravel/scout`.
@@ -13,9 +13,9 @@ The Scout docs live under the `laravel/framework` package — not `laravel/scout
 Effective search patterns:
 
 - Installation & setup: `"Scout installation"`, `"Scout queueing"`
-- Engine setup: `"Scout Algolia"`, `"Scout Meilisearch"`, `"Scout Typesense"`
+- Engine setup: `"Scout Algolia"`, `"Scout Meilisearch"`, `"Scout Typesense"`, `"Scout Turbopuffer"`
 - Model configuration: `"Scout configuring searchable data"`, `"Scout configuring model indexes"`
-- Searching: `"Scout searching"`, `"Scout where clauses"`, `"Scout pagination"`
+- Searching: `"Scout searching"`, `"Scout where clauses"`, `"Scout pagination"`, `"Scout semantic search"`, `"Scout hybrid search"`
 - Indexing: `"Scout batch import"`, `"Scout adding records"`, `"Scout removing records"`
 - Advanced: `"Scout soft deleting"`, `"Scout customizing engine searches"`, `"Scout custom engines"`
 
@@ -30,6 +30,7 @@ Activate this skill when:
 - Making Eloquent models searchable
 - Customizing indexed data or index names
 - Writing search queries, filters, or pagination
+- Implementing semantic or hybrid search with embeddings
 - Importing or flushing search indexes
 - Troubleshooting search results or indexing issues
 - Choosing between search engines
@@ -73,11 +74,12 @@ When no engine is configured, present these options and let the user decide — 
 
 | Engine | Type | Best For | Tradeoffs |
 |--------|------|----------|-----------|
-| **Database** | Built-in | Typical applications, simple search | No external deps. MySQL/PostgreSQL only. LIKE + full-text indexes. No typo tolerance. |
+| **Database** | Built-in | Typical applications, simple search | MySQL or PostgreSQL. Recent versions support typo tolerance on PostgreSQL via `pg_trgm`. |
 | **Collection** | Built-in | Local dev, tiny datasets (<500 records) | Loads all records into memory. Most portable but least efficient. |
 | **Algolia** | Hosted SaaS | Advanced search without managing infra | Typo tolerance, analytics, faceting. Paid service. No self-hosting. |
 | **Meilisearch** | Self-hosted / Cloud | Teams wanting infrastructure control | Fast, open-source. Self-hostable or cloud. Requires filterable attribute config. |
-| **Typesense** | Self-hosted / Cloud | Keyword, semantic, geo, vector search | Open-source. Self-hostable or cloud. Strict schema requirements. |
+| **Typesense** | Self-hosted / Cloud | Keyword, geo, and custom vector search | Strict schema requirements. Scout's semantic and hybrid builders do not support this engine. |
+| **Turbopuffer** | Hosted SaaS | Full-text, semantic, and hybrid search at scale | Paid hosted service. Confirm Scout version support. |
 
 After the user chooses, use `search-docs` for that engine's prerequisites and configuration.
 
@@ -87,7 +89,7 @@ Set the engine in `.env`:
 SCOUT_DRIVER=database
 ```
 
-For third-party engines (Algolia, Meilisearch, Typesense): install their PHP SDK and strongly consider enabling queue support in `config/scout.php` for production.
+For third-party engines, install the required client dependency, if any, and consider enabling queue support in `config/scout.php` for production.
 
 ## Model Configuration
 
@@ -141,6 +143,23 @@ $results = Model::search('query')->raw();
 ```
 
 Use `search-docs` for advanced querying — `whereIn`, `whereNotIn`, soft deletes, custom indexes, and engine-specific options.
+
+## Semantic and hybrid search
+
+On versions that provide Scout's `semantic()` and `hybrid()` methods, use the database, Meilisearch, or Turbopuffer engine. Their setup differs:
+
+- **Database:** Requires Laravel 13 and PostgreSQL with `pgvector`, a nullable vector column, and a model `toSearchableEmbedding()` method. Add a full-text index for hybrid search. When using a stored PostgreSQL search vector, its text-search configuration must match the query's `language`.
+- **Meilisearch:** Configure a compatible embedder and model embedding settings, then sync index settings.
+- **Turbopuffer:** Use Scout-generated or Turbopuffer-native embeddings, as configured in the model schema.
+
+For Scout-generated embeddings, configure `laravel/ai`. Confirm that the embedding model output matches the vector schema dimensions, and reindex after changing the embedding configuration or the source text. Once configured:
+
+```php
+$matches = Article::search('renewable energy storage')->semantic()->get();
+$ranked = Article::search('renewable energy storage')
+    ->hybrid(textWeight: 1, semanticWeight: 2)
+    ->get();
+```
 
 ## Key Artisan Commands
 

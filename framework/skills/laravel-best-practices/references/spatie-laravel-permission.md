@@ -199,7 +199,7 @@ enum PermissionsEnum: string
     case DELETE_POSTS = 'delete posts';
 }
 
-// Creation requires ->value
+// The backing string also works on versions that do not accept enums in findOrCreate.
 Permission::findOrCreate(PermissionsEnum::EDIT_POSTS->value, 'web');
 
 // Most methods accept enums directly
