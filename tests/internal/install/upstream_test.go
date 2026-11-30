@@ -17,9 +17,9 @@ func TestUpdatedSkillsInstallWithPortableResources(t *testing.T) {
 	var skills []models.Skill
 	for _, id := range []string{
 		"adhd", "agent-browser", "before-and-after", "diagram-design", "docker", "docs-writer",
-		"find-docs", "find-skills", "frontend-design", "grill-with-docs", "humanizer",
+		"find-docs", "find-skills", "founder", "frontend-design", "grill-with-docs", "humanizer",
 		"laravel-best-practices", "merge-risk", "perf-web-optimization", "ponytail",
-		"resolve-merge-conflicts", "sentry", "show-me",
+		"resolve-merge-conflicts", "sentry", "show-me", "skill-creator",
 		"stack-diagram", "tdd", "unslop", "yolo",
 	} {
 		skill, ok := cat.Skill(id)
@@ -47,6 +47,9 @@ func TestUpdatedSkillsInstallWithPortableResources(t *testing.T) {
 			"grill-with-docs/references/glossary-format.md",
 			"grill-with-docs/references/adr-format.md",
 			"diagram-design/assets/sample-sequence.puml",
+			"diagram-design/assets/example-git-graph.html",
+			"diagram-design/references/type-git-graph.md",
+			"diagram-design/scripts/export_pdf.py",
 			"diagram-design/scripts/plantuml_extract.py",
 			"diagram-design/scripts/verify_geometry.py",
 			"stack-diagram/scripts/fetch_icons.py",
