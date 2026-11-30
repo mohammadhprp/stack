@@ -4,6 +4,17 @@ Notable changes to `stack` are recorded here.
 
 ## [Unreleased]
 
+## [v0.2.1] - 2026-11-30
+
+### Changed
+
+- Updated `laravel-best-practices` as one installable skill with bundled guidance for Boost, testing, Echo, Octane, Scramble, and Activitylog. Refreshed Scout guidance for semantic and hybrid search.
+- Updated Diagram Design to 2.6.181 with Git graph examples, PDF export, and improved Mermaid extraction.
+
+### Fixed
+
+- Updated `find-docs` to pass the project's version or version range to Context7 with `--tag`.
+
 ## [v0.2.0] - 2026-11-19
 
 ### Added
