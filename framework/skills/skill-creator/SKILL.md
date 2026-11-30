@@ -7,6 +7,8 @@ description: Create new skills, modify and improve existing skills, and measure 
 
 A skill for creating new skills and iteratively improving them.
 
+Adapted from [Anthropic's Skill Creator](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/skill-creator). See [LICENSE.txt](LICENSE.txt).
+
 Resolve `SKILL_DIR` to the absolute directory containing this installed `SKILL.md`.
 Resolve bundled paths relative to it. Keep the target project as the working
 directory when evaluating triggers; module commands below set `PYTHONPATH` so
