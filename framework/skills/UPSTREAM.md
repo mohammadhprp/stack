@@ -1,25 +1,17 @@
-# Upstream review — 2026-11-19
+# Upstream review — 2026-11-30
 
-The review compares the files Stack actually ships, not just repository HEADs. Stack keeps its skill IDs, installed-relative paths, local references, and approval rules. See the individual skills for source pins and licenses.
+Reviewed all 42 bundled skills. The comparison uses the skill files and companion resources relevant to Stack, rather than treating every upstream repository change as a skill update. Source pins are recorded in the skills or their references.
 
 | Skill | Source | Result |
 | --- | --- | --- |
-| `adhd` | [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) | Updated explicit activation and examples; keeps `/adhd` and completeness rules. |
-| `agent-browser` | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | Updated the CLI guide index; available guides depend on the installed CLI version. |
-| `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | Updated to 2.6.168 with PlantUML import, geometry checks, and more examples. |
-| `docker` | [docker/skills](https://github.com/docker/skills) | Added v3 kit guidance; kept the existing v2 references for legacy projects. |
-| `find-docs` | [upstash/context7](https://github.com/upstash/context7) | Synced wording and recorded provenance. |
-| `find-skills` | [vercel-labs/skills](https://github.com/vercel-labs/skills) | Recorded provenance; retained source inspection and project-local installation instead of adopting global unattended installs. |
-| `humanizer` | [blader/humanizer](https://github.com/blader/humanizer) | Updated to 4.0.0 with later wording and informal-text fixes; retained source-grounded editing. |
-| `laravel-best-practices` | [laravel/boost](https://github.com/laravel/boost) | Refreshed architecture, routing, caching, and test isolation guidance; retained Stack’s standalone references rather than importing Blade templates. |
-| `merge-risk`, `tdd` | [mattpocock/skills](https://github.com/mattpocock/skills) | Adopted relevant guidance without replacing Stack’s risk scoring or bug-fix workflow. |
-| `perf-web-optimization` | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) | Updated audit routing; bundled reference files were unchanged. |
-| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Recorded 5.3.3; bundled workflows did not change. |
-| `resolve-merge-conflicts` | [warpdotdev/common-skills](https://github.com/warpdotdev/common-skills) | Recorded provenance; upstream helper matched; retained portable paths and overwrite safeguards. |
-| `show-me` | [humanlayer/skills](https://github.com/humanlayer/skills) | Matched explicit activation while retaining portable preview instructions. |
-| `stack-diagram` | [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram) | Updated vendor icon support; did not bundle public gallery uploads or deletion. |
-| `unslop` | [backnotprop/pstack](https://github.com/backnotprop/pstack), [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) | Reviewed the condensed rules and kept Stack’s numbered supplements. |
+| `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design/tree/795eec47fd376e5dda0b9e056a49520060cd2f13/skills/diagram-design) | Updated to 2.6.181 with Git graph examples, PDF export, and revised Mermaid extraction and geometry checks. |
+| `find-docs` | [upstash/context7](https://github.com/upstash/context7/blob/dd443f807fb8d4d54ed05ffde176b21c159530ae/skills/find-docs/SKILL.md) | Updated version-specific lookups to `--tag`. |
+| `founder` | [ognjengt/founder-skills](https://github.com/ognjengt/founder-skills/tree/a45931cad934dc6243a68f905485467935a4ad9a/skills) | Verified the 15 bundled workflows and their companion references; added the source and MIT license. |
+| `grill-with-docs` | [mattpocock/skills](https://github.com/mattpocock/skills/tree/9d775f407fb793553675fbe2c12749c89263825d/skills/engineering/domain-modeling) | Updated the glossary format and handling of superseded ADRs; old records still follow project policy. |
+| `laravel-best-practices` | [Laravel and package sources](laravel-best-practices/references/sources.md) | Kept one installable skill. Indexed Boost, testing, broadcasting, Octane, Scramble, and Activitylog references; refreshed Scout and version-sensitive guidance. |
+| `skill-creator` | [anthropics/skills](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/skill-creator) | Added a verified source pin; retained Stack's portable commands and output safeguards. |
+| `stack-diagram` | [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram/tree/1b375941783ff0b1503b91afa079cdf59a966523/skills/stack-diagram) | Added guidance for inspecting and rebuilding HTML with embedded fonts and icons. |
 
-No newer applicable content was found for `before-and-after`, `docs-writer`, `frontend-design`, `go-best-practices`, `grill-with-docs`, `rust-best-practices`, `sentry`, `skill-creator`, or `untangle-codebase`. Changes to unrelated upstream skills, plugins, and services were not imported.
+**No newer applicable content:** `adhd`, `agent-browser`, `before-and-after`, `docker`, `docs-writer`, `find-skills`, `frontend-design`, `go-best-practices`, `humanizer`, `merge-risk`, `perf-web-optimization`, `ponytail`, `resolve-merge-conflicts`, `rust-best-practices`, `sentry`, `show-me`, `tdd`, `unslop`, `untangle-codebase`, and `yolo`.
 
-No matching external skill source was verified for `backend-best-practices`, `changelog`, `commit`, `founder`, `gh`, `glab`, `jira-cli`, `law-of-business`, `merge-request`, `new-feature`, `pull-request`, `release`, `review`, `security-audit`, `spec`, or `walkthrough`. These were left as-is; a tool's own repository is not necessarily the source of Stack's skill for that tool.
+**No matching external skill source verified:** `backend-best-practices`, `changelog`, `commit`, `gh`, `glab`, `jira-cli`, `law-of-business`, `merge-request`, `new-feature`, `pull-request`, `release`, `review`, `security-audit`, `spec`, and `walkthrough`. A tool's own repository is not necessarily the source of Stack's workflow for that tool.

@@ -100,7 +100,7 @@ The upstream refresh also pins sources in the `agent-browser`, `before-and-after
 and safety rules remain: host-native delegation uses discovered model IDs,
 diagram branding stays outside the installation, GitLab evidence is supported,
 and Sentry remains read-only by default. Humanizer is 4.0.0; Diagram Design is
-2.6.168 with 51 types and eight packaged extraction/export/check helpers. The media
+2.6.181 with 52 types and nine packaged extraction/export/check helpers. The media
 formatter preserves bytes outside its marked block. Its upstream PolyForm Shield
 license must be reviewed before release; embedded content is not uniformly MIT.
 
@@ -205,7 +205,7 @@ including output preservation, path containment, error privacy, and HTML escapin
 Packaging tests require PyYAML and skip when it is unavailable; run them explicitly
 with `uv run --no-project --with pyyaml python -B tests/framework/skill_helpers_test.py`.
 Diagram helpers are exercised manually; Go tests cover catalog installation and
-resource paths. PNG export additionally requires
+resource paths. PNG and PDF export additionally require
 Playwright/Chromium, but the required offline suite does not install or use it.
 
 - `go build ./...`
