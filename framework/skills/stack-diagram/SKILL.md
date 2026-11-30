@@ -7,7 +7,7 @@ compatibility: Python 3.9+ and network access to fetch logos; PNG output also ne
 
 # stack-diagram
 
-Source: https://github.com/caru-ini/stack-diagram at commit `5889b8e33b3bbf39713f98ab8fa1b930d183481a`.
+Source: [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram/tree/1b375941783ff0b1503b91afa079cdf59a966523/skills/stack-diagram).
 Stack does not bundle the upstream public gallery upload and deletion helper.
 Resolve `scripts/`, `assets/`, and `references/` relative to this installed skill directory,
 not the user's working directory. Run helpers with their absolute paths.
@@ -100,6 +100,12 @@ python3 scripts/build.py my-diagram.html <icons-dir> out.html --fonts <skill>/as
 ```
 
 Icons are referenced in markup as `%%ICON_<name>%%`; fonts as `%%FONT_DISPLAY%%` (Geist) / `%%FONT_JBM%%` (JetBrains Mono). The build fails loudly on unresolved tokens. Keep every color and font behind the CSS custom properties already in the template — tweak the tokens, not scattered values.
+
+Inspect the draft when editing a diagram. If only the built HTML is available, shorten embedded font and icon data URIs in the displayed output so they do not fill the context window. Keep those data URIs intact on disk. Add new `%%ICON_<name>%%` tokens in the markup and rerun `build.py` to fill them in.
+
+```bash
+sed -E 's#(;base64,)[A-Za-z0-9+/=]{64,}#\1...#g' out.html
+```
 
 ## Step 5 — Verify by looking
 
