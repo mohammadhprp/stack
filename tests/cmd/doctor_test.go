@@ -7,8 +7,11 @@ import (
 	"testing"
 )
 
-func TestDoctorNoLock(t *testing.T) {
+func TestDoctorEmptyTarget(t *testing.T) {
 	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, ".stack-lock.json"), []byte("legacy data"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	out, _, err := execute(t, loadCatalog(t), "doctor", "--target", dir)
 	if err != nil {
 		t.Fatalf("doctor: %v", err)
@@ -44,15 +47,21 @@ func TestDoctorClassifiesOKModifiedMissing(t *testing.T) {
 	if err := os.Remove(filepath.Join(dir, ".opencode", "skills", "commit", "examples.md")); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(dir, "opencode.json"), []byte(`{"mcp":{"playwright":{"enabled":false}}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
 
 	out, _, err = execute(t, loadCatalog(t), "doctor", "--target", dir)
 	if err == nil {
 		t.Fatalf("expected a non-zero exit for modified/missing files:\n%s", out)
 	}
-	if !strings.Contains(out, "modified") {
+	if !strings.Contains(out, "modified .opencode/skills/commit/SKILL.md") {
 		t.Errorf("output missing a modified classification:\n%s", out)
 	}
-	if !strings.Contains(out, "missing") {
+	if !strings.Contains(out, "missing  .opencode/skills/commit/examples.md") {
 		t.Errorf("output missing a missing classification:\n%s", out)
+	}
+	if !strings.Contains(out, "opencode/mcp/playwright-mcp\n  modified opencode.json") {
+		t.Errorf("output missing the modified MCP:\n%s", out)
 	}
 }

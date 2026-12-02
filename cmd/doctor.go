@@ -1,24 +1,11 @@
 package cmd
 
 import (
-	"errors"
 	"fmt"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"sort"
 
 	"github.com/spf13/cobra"
 
 	"github.com/mohammadhprp/stack/internal/install"
-)
-
-type doctorStatus string
-
-const (
-	statusOK       doctorStatus = "ok"
-	statusModified doctorStatus = "modified"
-	statusMissing  doctorStatus = "missing"
 )
 
 func newDoctorCommand(cat *install.Catalog) *cobra.Command {
@@ -36,69 +23,34 @@ func newDoctorCommand(cat *install.Catalog) *cobra.Command {
 }
 
 func runDoctor(cmd *cobra.Command, cat *install.Catalog, target string) error {
-	lock, err := install.LoadLock(target)
-	if errors.Is(err, install.ErrNoLock) {
-		fmt.Fprintf(cmd.OutOrStdout(), "No %s in %s; nothing installed.\n", install.LockFile, target)
-		return nil
-	}
+	items, err := install.Discover(cat, target)
 	if err != nil {
 		return err
 	}
-
 	out := cmd.OutOrStdout()
-	ok, modified, missing, unknown := 0, 0, 0, 0
-	for _, item := range lock.Items {
+	if len(items) == 0 {
+		fmt.Fprintf(out, "No catalog skills or MCP servers found in %s; nothing installed from the current catalog.\n", target)
+		return nil
+	}
+	ok, modified, missing := 0, 0, 0
+	for _, item := range items {
 		fmt.Fprintf(out, "%s/%s/%s\n", item.Harness, item.Kind, item.ID)
-		if !catalogHas(cat, item.Kind, item.ID) {
-			unknown++
-			fmt.Fprintln(out, "  ! catalog item no longer exists")
-		}
-		paths := make([]string, 0, len(item.Files))
-		for rel := range item.Files {
-			paths = append(paths, rel)
-		}
-		sort.Strings(paths)
-		for _, rel := range paths {
-			status := classify(target, rel, item.Files[rel])
-			switch status {
-			case statusOK:
+		for _, file := range item.Files {
+			switch file.Status {
+			case install.OK:
 				ok++
-			case statusModified:
+			case install.Modified:
 				modified++
-			case statusMissing:
+			case install.Missing:
 				missing++
 			}
-			fmt.Fprintf(out, "  %-8s %s\n", status, rel)
+			fmt.Fprintf(out, "  %-8s %s\n", file.Status, file.Path)
 		}
 	}
 
-	fmt.Fprintf(out, "Summary: %d ok, %d modified, %d missing, %d unknown\n", ok, modified, missing, unknown)
+	fmt.Fprintf(out, "Summary: %d ok, %d modified, %d missing\n", ok, modified, missing)
 	if modified+missing > 0 {
 		return fmt.Errorf("doctor: %d problem(s) found", modified+missing)
 	}
 	return nil
-}
-
-func catalogHas(cat *install.Catalog, kind, id string) bool {
-	switch kind {
-	case install.KindSkill:
-		_, ok := cat.Skill(id)
-		return ok
-	case install.KindMCP:
-		_, ok := cat.MCP(id)
-		return ok
-	default:
-		return false
-	}
-}
-
-func classify(target, rel, want string) doctorStatus {
-	data, err := os.ReadFile(filepath.Join(target, filepath.FromSlash(rel)))
-	if errors.Is(err, fs.ErrNotExist) || err != nil {
-		return statusMissing
-	}
-	if install.Hash(data) == want {
-		return statusOK
-	}
-	return statusModified
 }

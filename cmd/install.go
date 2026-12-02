@@ -30,8 +30,8 @@ func newInstallCommand(cat *install.Catalog) *cobra.Command {
 		Use:   "install",
 		Short: "Install skills and MCP servers into a project",
 		Long: "Install selected skills and MCP servers into a target project for one\n" +
-			"or more harnesses. Re-running is idempotent; a file that differs from the\n" +
-			"lockfile is only overwritten with --force.",
+			"or more harnesses. Re-running is idempotent; existing skill files and\n" +
+			"MCP entries that differ from the catalog require --force.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runInstall(cmd, cat, opts)
@@ -44,7 +44,7 @@ func newInstallCommand(cat *install.Catalog) *cobra.Command {
 	flags.StringVar(&opts.target, "target", ".", "target project directory")
 	flags.BoolVar(&opts.all, "all", false, "install every skill and MCP")
 	flags.BoolVar(&opts.dryRun, "dry-run", false, "print the plan without writing anything")
-	flags.BoolVar(&opts.force, "force", false, "overwrite files that differ from the lockfile")
+	flags.BoolVar(&opts.force, "force", false, "overwrite or prune skill files and MCP entries that differ from the catalog")
 	flags.BoolVar(&opts.prune, "prune", false, "remove installed items that are no longer selected")
 	return cmd
 }

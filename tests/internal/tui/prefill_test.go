@@ -91,7 +91,7 @@ func snapshotFiles(t *testing.T, dir string) map[string]string {
 		if err != nil {
 			return err
 		}
-		out[rel] = install.Hash(data)
+		out[rel] = string(data)
 		return nil
 	})
 	if err != nil {
@@ -100,40 +100,20 @@ func snapshotFiles(t *testing.T, dir string) map[string]string {
 	return out
 }
 
-func TestNewPrefillsFromLock(t *testing.T) {
+func TestNewPrefillsFromDisk(t *testing.T) {
 	dir := t.TempDir()
 	installInto(t, dir, []string{"opencode", "claude"}, []string{"commit"}, []string{"playwright-mcp"})
 
 	m := tui.New(loadCatalog(t), dir)
-	t.Logf("lock prefill: harnesses=%v skills=%v mcps=%v", selectedIDs(m.Harnesses), selectedIDs(m.Skills), selectedIDs(m.MCPs))
 	assertSelected(t, m.Harnesses, "claude", "opencode")
 	assertSelected(t, m.Skills, "commit")
 	assertSelected(t, m.MCPs, "playwright-mcp")
 }
 
-func TestNewPrefillsFromDiskWithoutLock(t *testing.T) {
-	dir := t.TempDir()
-	installInto(t, dir, []string{"opencode"}, []string{"commit"}, []string{"playwright-mcp"})
-	if err := os.Remove(filepath.Join(dir, install.LockFile)); err != nil {
-		t.Fatal(err)
-	}
-
-	m := tui.New(loadCatalog(t), dir)
-	t.Logf("disk fallback: harnesses=%v skills=%v mcps=%v", selectedIDs(m.Harnesses), selectedIDs(m.Skills), selectedIDs(m.MCPs))
-	assertSelected(t, m.Harnesses, "opencode")
-	assertSelected(t, m.Skills, "commit")
-	assertSelected(t, m.MCPs, "playwright-mcp")
-}
-
-func TestNewFallbackAttributesSharedAgentsSkills(t *testing.T) {
+func TestNewAttributesSharedAgentsSkills(t *testing.T) {
 	dir := t.TempDir()
 	installInto(t, dir, []string{"codex"}, []string{"commit"}, nil)
-	if err := os.Remove(filepath.Join(dir, install.LockFile)); err != nil {
-		t.Fatal(err)
-	}
-
 	m := tui.New(loadCatalog(t), dir)
-	t.Logf("shared fallback: harnesses=%v skills=%v mcps=%v", selectedIDs(m.Harnesses), selectedIDs(m.Skills), selectedIDs(m.MCPs))
 	assertSelected(t, m.Harnesses, "amp", "codex", "cursor")
 	assertSelected(t, m.Skills, "commit")
 	assertSelected(t, m.MCPs)
@@ -147,16 +127,23 @@ func TestNewEmptyTargetSelectsNothing(t *testing.T) {
 	assertSelected(t, m.MCPs)
 }
 
-func TestNewCorruptLockSelectsNothing(t *testing.T) {
+func TestNewIgnoresLegacyLockAndFindsModifiedItems(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, install.LockFile), []byte("{ not json"), 0o644); err != nil {
+	installInto(t, dir, []string{"opencode"}, []string{"commit"}, []string{"playwright-mcp"})
+	if err := os.WriteFile(filepath.Join(dir, ".stack-lock.json"), []byte("{ not json"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "opencode.json"), []byte(`{"mcp":{"playwright":{"enabled":false}}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, ".opencode", "skills", "commit", "SKILL.md"), []byte("my notes"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
 	m := tui.New(loadCatalog(t), dir)
-	assertSelected(t, m.Harnesses)
-	assertSelected(t, m.Skills)
-	assertSelected(t, m.MCPs)
+	assertSelected(t, m.Harnesses, "opencode")
+	assertSelected(t, m.Skills, "commit")
+	assertSelected(t, m.MCPs, "playwright-mcp")
 }
 
 func TestNewPrefillDoesNotWrite(t *testing.T) {

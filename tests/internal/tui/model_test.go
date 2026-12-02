@@ -122,8 +122,8 @@ func TestFullFlowInstalls(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "opencode.json")); err != nil {
 		t.Errorf("opencode.json not written: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".stack-lock.json")); err != nil {
-		t.Errorf("lockfile not written: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, ".stack-lock.json")); !os.IsNotExist(err) {
+		t.Errorf("expected no lockfile: %v", err)
 	}
 }
 

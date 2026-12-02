@@ -23,6 +23,10 @@ stack install --all --harness claude
 stack doctor     # check what is installed
 ```
 
+Stack detects installed skills and MCP servers from project files. Existing
+`.stack-lock.json` files can be deleted. Use `--force` to replace installed
+content that differs from the current catalog, including older versions.
+
 ## License
 
 [MIT](LICENSE)

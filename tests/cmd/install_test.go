@@ -136,8 +136,8 @@ func TestInstallCommandWritesSkillAndMergesConfig(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, ".opencode", "skills", "commit", "SKILL.md")); err != nil {
 		t.Errorf("skill not installed: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".stack-lock.json")); err != nil {
-		t.Errorf("lockfile not written: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, ".stack-lock.json")); !os.IsNotExist(err) {
+		t.Errorf("expected no lockfile: %v", err)
 	}
 
 	data, err := os.ReadFile(filepath.Join(dir, "opencode.json"))

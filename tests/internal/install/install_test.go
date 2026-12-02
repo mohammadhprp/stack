@@ -63,7 +63,6 @@ func TestRunInstallsOpenCode(t *testing.T) {
 		".opencode/skills/commit/SKILL.md",
 		".opencode/skills/commit/examples.md",
 		"opencode.json",
-		install.LockFile,
 	} {
 		if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(rel))); err != nil {
 			t.Errorf("expected %s: %v", rel, err)
@@ -79,16 +78,7 @@ func TestRunInstallsOpenCode(t *testing.T) {
 		t.Errorf("mcp section missing the canonical server key: %v", mcpSection)
 	}
 
-	lock, err := install.LoadLock(dir)
-	if err != nil {
-		t.Fatalf("LoadLock: %v", err)
-	}
-	if len(lock.Items) != 2 {
-		t.Fatalf("lock items: got %d, want 2", len(lock.Items))
-	}
-	if err := lock.Validate(dir); err != nil {
-		t.Fatalf("Validate after install: %v", err)
-	}
+	mustNotExist(t, filepath.Join(dir, ".stack-lock.json"))
 
 	second, err := install.Run(install.Request{
 		Target:   dir,
@@ -104,9 +94,6 @@ func TestRunInstallsOpenCode(t *testing.T) {
 		if change.Action != install.ActionKeep {
 			t.Errorf("re-run changed %s: %s", change.Path, change.Action)
 		}
-	}
-	if err := second.Lock.Validate(dir); err != nil {
-		t.Fatalf("Validate after re-run: %v", err)
 	}
 }
 
@@ -146,11 +133,6 @@ func TestRunRefusesUserModifiedFileThenForce(t *testing.T) {
 	}
 
 	dest := filepath.Join(dir, ".opencode", "skills", "commit", "SKILL.md")
-	lockPath := filepath.Join(dir, install.LockFile)
-	lockBefore, err := os.ReadFile(lockPath)
-	if err != nil {
-		t.Fatal(err)
-	}
 	original, err := os.ReadFile(dest)
 	if err != nil {
 		t.Fatal(err)
@@ -172,15 +154,10 @@ func TestRunRefusesUserModifiedFileThenForce(t *testing.T) {
 	if !sawConflict {
 		t.Error("report did not include a conflict change")
 	}
-	for path, want := range map[string]string{dest: "user edit\n", lockPath: string(lockBefore)} {
-		got, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if string(got) != want {
-			t.Errorf("refused install modified %s", path)
-		}
+	if got, err := os.ReadFile(dest); err != nil || string(got) != "user edit\n" {
+		t.Fatalf("refused install changed %s: %q, %v", dest, got, err)
 	}
+	mustNotExist(t, filepath.Join(dir, ".stack-lock.json"))
 
 	req.Force = true
 	if _, err := install.Run(req); err != nil {
@@ -192,13 +169,6 @@ func TestRunRefusesUserModifiedFileThenForce(t *testing.T) {
 	}
 	if string(restored) != string(original) {
 		t.Error("forced run did not restore the managed content")
-	}
-	lock, err := install.LoadLock(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := lock.Validate(dir); err != nil {
-		t.Fatalf("Validate after forced install: %v", err)
 	}
 }
 
@@ -243,6 +213,44 @@ func TestRunMergesExistingConfigPreservingKeys(t *testing.T) {
 	}
 	if _, ok := mcpSection["playwright"]; !ok {
 		t.Error("playwright MCP was not added")
+	}
+}
+
+func TestRunProtectsModifiedMCPAndIgnoresLegacyLock(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "opencode.json")
+	config := `{"theme":"dark","mcp":{"playwright":{"enabled":false}}}`
+	legacy := filepath.Join(dir, ".stack-lock.json")
+	for path, content := range map[string]string{path: config, legacy: "legacy data"} {
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	cat := loadCatalog(t)
+	mcp, _ := cat.MCP("playwright-mcp")
+	req := install.Request{
+		Target: dir, Adapters: []harness.Adapter{opencodeAdapter(t)}, MCPs: []models.MCP{mcp}, Source: cat.FS(),
+	}
+	report, err := install.Run(req)
+	if err == nil || len(report.Changes) != 1 || report.Changes[0].Action != install.ActionConflict {
+		t.Fatalf("expected a conflict for the existing MCP: %+v, %v", report, err)
+	}
+	if got, err := os.ReadFile(path); err != nil || string(got) != config {
+		t.Fatalf("refused install changed config: %q, %v", got, err)
+	}
+
+	req.Force = true
+	if _, err := install.Run(req); err != nil {
+		t.Fatal(err)
+	}
+	root := readJSON(t, path)
+	entry := root["mcp"].(map[string]any)["playwright"].(map[string]any)
+	if root["theme"] != "dark" || entry["enabled"] != true {
+		t.Errorf("forced install must update the MCP and preserve unrelated keys: %v", root)
+	}
+	if got, err := os.ReadFile(legacy); err != nil || string(got) != "legacy data" {
+		t.Errorf("install changed the old lockfile: %q, %v", got, err)
 	}
 }
 
@@ -353,14 +361,10 @@ func TestRunSharesAgentsSkillsAcrossCodexCursorAmp(t *testing.T) {
 	if len(report.Changes) != 2 {
 		t.Fatalf("shared .agents/skills should plan one copy (2 files): got %d changes: %+v", len(report.Changes), report.Changes)
 	}
-	skillItems := 0
-	for _, item := range report.Lock.Items {
-		if item.Kind == install.KindSkill && item.ID == "commit" {
-			skillItems++
+	for _, change := range report.Changes {
+		if len(change.Harnesses) != 3 {
+			t.Errorf("%s is shared by %v, want three harnesses", change.Path, change.Harnesses)
 		}
-	}
-	if skillItems != 3 {
-		t.Errorf("lock skill items: got %d, want 3 (one per harness)", skillItems)
 	}
 }
 

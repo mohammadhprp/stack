@@ -43,8 +43,8 @@ before implementing or changing an adapter.** Formats drift.
 - `internal/harness/` — the adapter interface, the registry, and one file per
   harness (`opencode.go`, `claude.go`, `codex.go`, `cursor.go`); each adapter
   renders its entries and delegates the file merge to `internal/config`.
-- `internal/install/` — catalog loading (`catalog.go`), plan → diff → apply
-  engine, lockfile, content hashing.
+- `internal/install/` — catalog loading, on-disk discovery, and the
+  plan → diff → apply engine.
 - `internal/tui/` — bubbletea wizard used by bare `stack`.
 - `tests/` — **every Go test lives here**, mirroring the source tree
   (`tests/internal/harness/opencode_test.go`, `tests/cmd/install_test.go`).
@@ -163,21 +163,22 @@ Rules:
 Catalog tests compare loaded IDs against the framework directories rather than
 hard-coded counts, with in-memory fixtures covering malformed content and metadata
 normalization. CLI tests check every listed entry and verify invalid selections
-write nothing. Install safety tests assert that conflicts preserve both user edits
-and the lockfile, and that unsupported harnesses never call the skill planner.
+write nothing. Install safety tests assert that conflicts preserve user edits
+and that unsupported harnesses never call the skill planner.
 
-## Lockfile
+## Installed item discovery
 
-Installs write `.stack-lock.json` in the target project recording, per item, the
-source, target paths, and a SHA-256 of every managed file. It powers idempotent
-re-runs, change detection (`stack doctor`), and safe removal. Ported from the
-`system-prompt` lock schema (version 1) but scoped to skills and mcps.
+Stack discovers installed catalog skills and MCPs from the project itself.
+Skills are recognized by their expected files; MCPs by their server keys in
+the harness config. The TUI prefills from this inventory, and `stack doctor`
+compares it with the current catalog. Doctor can report missing files within
+a detected skill; it cannot report entries that have disappeared entirely.
+Shared skill paths are visible to every harness that reads them. Stack does
+not read or write `.stack-lock.json`; existing copies can be removed manually.
 
-The TUI prefills its selections from that lockfile: a re-run starts with the
-previously installed harnesses, skills, and MCPs already selected. When there is
-no lock it falls back to detecting managed files already on disk (planning each
-candidate through its adapter and checking the planned files match), so an
-existing install is review-and-adjust. A fresh target starts empty.
+An install fills in missing files and entries, but updating a skill file or
+MCP entry that differs from the current catalog requires `--force`. This
+includes older catalog versions, which cannot be distinguished from local edits.
 
 ## Removal and pruning
 
@@ -186,14 +187,12 @@ deselecting a harness, skill, or MCP removes it on confirm, after the confirm
 screen lists the removals. The CLI prunes only with `--prune`; without it the CLI
 deletes nothing.
 
-Removal only ever touches lock-managed paths inside the target: a file is
-deleted only while its hash still matches the lock (a user-modified file is kept
-and warned about unless `--force`); shared `.agents/skills/` paths are kept while
-a selected harness still needs them; MCP entries are dropped through the optional
-`harness.MCPRemover` interface, which preserves unrelated config keys and other
-servers and signals a config that becomes empty for deletion; empty directories
-are pruned up to the target root; and removed items are dropped from the lock so
-a later install recreates them cleanly.
+Removal only touches current catalog paths and server keys in the target.
+A deselected skill with differing files is kept whole unless `--force`.
+Shared `.agents/skills/` paths are kept while a selected harness still needs
+them. MCP removal preserves unrelated config keys and other servers, keeps
+differing entries unless forced, and can delete a config when nothing remains.
+Empty directories are pruned up to the target root.
 
 ## Build & Test
 

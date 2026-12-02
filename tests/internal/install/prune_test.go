@@ -84,15 +84,6 @@ func hasWarning(report *install.Report, substr string) bool {
 	return false
 }
 
-func lockedItem(lock *install.Lock, harness, kind, id string) bool {
-	for _, item := range lock.Items {
-		if item.Harness == harness && item.Kind == kind && item.ID == id {
-			return true
-		}
-	}
-	return false
-}
-
 func mustExist(t *testing.T, path string) {
 	t.Helper()
 	if _, err := os.Stat(path); err != nil {
@@ -122,17 +113,7 @@ func TestRunPruneRemovesDeselectedItems(t *testing.T) {
 	mustExist(t, filepath.Join(dir, ".claude", "skills", "commit", "SKILL.md"))
 	mustExist(t, filepath.Join(dir, ".claude", "skills", "commit", "examples.md"))
 
-	lock, err := install.LoadLock(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(lock.Items) != 1 {
-		t.Fatalf("lock items after prune: got %d, want 1: %+v", len(lock.Items), lock.Items)
-	}
-	item := lock.Items[0]
-	if item.Harness != "claude" || item.Kind != install.KindSkill || item.ID != "commit" {
-		t.Errorf("lock item after prune: %+v", item)
-	}
+	mustNotExist(t, filepath.Join(dir, ".stack-lock.json"))
 }
 
 func TestRunWithoutPruneKeepsDeselectedItems(t *testing.T) {
@@ -145,13 +126,6 @@ func TestRunWithoutPruneKeepsDeselectedItems(t *testing.T) {
 	}
 	mustExist(t, filepath.Join(dir, ".agents", "skills", "commit", "SKILL.md"))
 
-	lock, err := install.LoadLock(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(lock.Items) != 2 {
-		t.Errorf("lock items without prune: got %d, want 2", len(lock.Items))
-	}
 }
 
 func TestRunPruneKeepsModifiedItemWholeThenForce(t *testing.T) {
@@ -173,23 +147,8 @@ func TestRunPruneKeepsModifiedItemWholeThenForce(t *testing.T) {
 	mustExist(t, skillFile)
 	mustExist(t, filepath.Join(skillDir, "examples.md"))
 
-	lock, err := install.LoadLock(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !lockedItem(lock, "claude", install.KindSkill, "commit") {
-		t.Error("the kept item must remain locked")
-	}
-
 	runInstall(t, dir, []string{"claude"}, nil, []string{"playwright-mcp"}, true, true, false)
 	mustNotExist(t, skillDir)
-	lock, err = install.LoadLock(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if lockedItem(lock, "claude", install.KindSkill, "commit") {
-		t.Error("a forced prune must drop the item")
-	}
 }
 
 func TestRunPruneRemovesUnchangedButKeepsModifiedItem(t *testing.T) {
@@ -206,16 +165,6 @@ func TestRunPruneRemovesUnchangedButKeepsModifiedItem(t *testing.T) {
 	mustExist(t, whySkill)
 	mustExist(t, filepath.Join(dir, ".claude", "skills", "adhd", "examples.md"))
 
-	lock, err := install.LoadLock(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !lockedItem(lock, "claude", install.KindSkill, "adhd") {
-		t.Error("the modified item must remain locked")
-	}
-	if lockedItem(lock, "claude", install.KindSkill, "commit") {
-		t.Error("the unchanged item must be dropped")
-	}
 }
 
 func TestRunPruneKeepsModifiedEmptiedConfig(t *testing.T) {
@@ -235,12 +184,8 @@ func TestRunPruneKeepsModifiedEmptiedConfig(t *testing.T) {
 	if !hasWarning(report, "kept modified mcp") {
 		t.Errorf("expected an mcp kept-modified warning, got %v", report.Warnings)
 	}
-	lock, err := install.LoadLock(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !lockedItem(lock, "codex", install.KindMCP, "playwright-mcp") {
-		t.Error("the kept mcp item must remain locked")
+	if got, err := os.ReadFile(configPath); err != nil || string(got) != string(data)+"# user note\n" {
+		t.Errorf("prune changed the edited config: %q, %v", got, err)
 	}
 }
 
@@ -252,8 +197,7 @@ func TestRunPruneMCPPreservesOtherKeysAndServers(t *testing.T) {
   "theme": "dark",
   "mcpServers": {
     "keepme": { "command": "echo" },
-    "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"] },
-    "supabase": { "url": "https://mcp.supabase.com/mcp" }
+    "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"] }
   }
 }`
 	configPath := filepath.Join(dir, ".mcp.json")
@@ -297,6 +241,37 @@ func TestRunPruneMCPEmptiedConfigDeleted(t *testing.T) {
 	mustExist(t, filepath.Join(dir, ".agents", "skills", "commit", "SKILL.md"))
 }
 
+func TestRunPruneKeepsModifiedMCPAlongsideRemovedEntry(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, ".mcp.json")
+	data := `{"mcpServers":{
+		"playwright":{"args":["@playwright/mcp@latest"],"command":"npx"},
+		"supabase":{"type":"http","url":"https://example.com/custom"},
+		"custom":{"command":"echo"}
+	}}`
+	if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	report := runInstall(t, dir, []string{"claude"}, []string{"commit"}, nil, true, false, false)
+	if !hasWarning(report, "kept modified mcp supabase-mcp") {
+		t.Errorf("expected a warning for the modified entry: %v", report.Warnings)
+	}
+	servers := readJSON(t, path)["mcpServers"].(map[string]any)
+	if _, ok := servers["playwright"]; ok || len(servers) != 2 {
+		t.Fatalf("unexpected servers after prune: %v", servers)
+	}
+	if got := servers["supabase"].(map[string]any)["url"]; got != "https://example.com/custom" {
+		t.Errorf("modified server URL was changed: %v", got)
+	}
+
+	runInstall(t, dir, []string{"claude"}, []string{"commit"}, nil, true, true, false)
+	servers = readJSON(t, path)["mcpServers"].(map[string]any)
+	if len(servers) != 1 || servers["custom"] == nil {
+		t.Errorf("forced prune should leave only the non-catalog entry: %v", servers)
+	}
+}
+
 func TestRunPruneSharedAgentsSkillsKeepsNeeded(t *testing.T) {
 	dir := t.TempDir()
 	runInstall(t, dir, []string{"codex", "amp"}, []string{"commit", "adhd"}, nil, false, false, false)
@@ -310,27 +285,19 @@ func TestRunPruneSharedAgentsSkillsKeepsNeeded(t *testing.T) {
 func TestRunPruneNeverDeletesOutsideTarget(t *testing.T) {
 	base := t.TempDir()
 	dir := filepath.Join(base, "project")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, ".claude"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	outside := filepath.Join(base, "outside.txt")
-	if err := os.WriteFile(outside, []byte("keep me"), 0o644); err != nil {
+	outside := filepath.Join(base, "outside")
+	runInstall(t, outside, []string{"claude"}, []string{"commit"}, nil, false, false, false)
+	if err := os.Symlink(filepath.Join(outside, ".claude", "skills"), filepath.Join(dir, ".claude", "skills")); err != nil {
 		t.Fatal(err)
 	}
-
-	lock := &install.Lock{Version: install.LockVersion, Items: []install.LockItem{{
-		Harness: "claude",
-		Kind:    install.KindSkill,
-		ID:      "commit",
-		Source:  "skills/commit",
-		Files:   map[string]string{"../outside.txt": install.Hash([]byte("keep me"))},
-	}}}
-	if err := install.SaveLock(dir, lock); err != nil {
-		t.Fatal(err)
+	cat := loadCatalog(t)
+	if _, err := install.Run(install.Request{Target: dir, Source: cat.FS(), Prune: true, Force: true}); err == nil {
+		t.Fatal("expected prune to refuse a path outside the target")
 	}
-
-	runInstall(t, dir, []string{"claude"}, nil, []string{"playwright-mcp"}, true, false, false)
-	mustExist(t, outside)
+	mustExist(t, filepath.Join(outside, ".claude", "skills", "commit", "SKILL.md"))
 }
 
 func TestRunPruneThenReinstallRecreates(t *testing.T) {
@@ -340,23 +307,12 @@ func TestRunPruneThenReinstallRecreates(t *testing.T) {
 	runInstall(t, dir, []string{"claude"}, []string{"commit", "adhd"}, nil, true, false, false)
 
 	mustExist(t, filepath.Join(dir, ".claude", "skills", "adhd", "SKILL.md"))
-	lock, err := install.LoadLock(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(lock.Items) != 2 {
-		t.Errorf("lock items after reinstall: got %d, want 2", len(lock.Items))
-	}
+	mustExist(t, filepath.Join(dir, ".claude", "skills", "commit", "SKILL.md"))
 }
 
 func TestRunPruneDryRunWritesNothing(t *testing.T) {
 	dir := t.TempDir()
 	runInstall(t, dir, []string{"claude"}, []string{"commit"}, nil, false, false, false)
-	lockFile := filepath.Join(dir, install.LockFile)
-	before, err := os.ReadFile(lockFile)
-	if err != nil {
-		t.Fatal(err)
-	}
 
 	report := runInstall(t, dir, []string{"claude"}, nil, []string{"playwright-mcp"}, true, false, true)
 	if !hasRemove(report) {
@@ -364,11 +320,5 @@ func TestRunPruneDryRunWritesNothing(t *testing.T) {
 	}
 	mustExist(t, filepath.Join(dir, ".claude", "skills", "commit", "SKILL.md"))
 	mustNotExist(t, filepath.Join(dir, ".mcp.json"))
-	after, err := os.ReadFile(lockFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(before) != string(after) {
-		t.Error("dry-run changed the lockfile")
-	}
+	mustNotExist(t, filepath.Join(dir, ".stack-lock.json"))
 }

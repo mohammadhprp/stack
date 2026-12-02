@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -16,9 +17,6 @@ import (
 
 type Action string
 
-// ActionMerge is a first-time merge into an existing config; ActionConflict is a
-// user-modified file and is refused without Force; ActionRemove deletes an
-// installed item no longer selected (only when pruning).
 const (
 	ActionCreate   Action = "create"
 	ActionUpdate   Action = "update"
@@ -33,13 +31,10 @@ type Request struct {
 	Adapters []harness.Adapter
 	Skills   []models.Skill
 	MCPs     []models.MCP
-	// Source is the catalog filesystem, rooted at framework/.
-	Source fs.FS
-	Force  bool
-	DryRun bool
-	// Prune removes installed items that are no longer selected. It is opt-in
-	// for the CLI and always on for the TUI, whose selection is the end state.
-	Prune bool
+	Source   fs.FS
+	Force    bool
+	DryRun   bool
+	Prune    bool
 }
 
 type Change struct {
@@ -53,32 +48,21 @@ type Change struct {
 type Report struct {
 	Changes  []Change
 	Warnings []string
-	Lock     *Lock
 }
 
 type plannedFile struct {
-	path      string
-	content   []byte
-	merge     bool
-	reconcile bool
-	source    string
+	file      harness.File
+	harnesses []string
+	unchanged bool
 }
 
-type plannedItem struct {
-	harness string
-	kind    string
-	id      string
-	source  string
-	files   []harness.File
+type fileOperation struct {
+	path    string
+	before  []byte
+	content []byte
+	action  Action
 }
 
-type deletion struct {
-	path string
-	hash string
-}
-
-// Run never overwrites a file whose content differs from its locked hash
-// unless Force is set. Removals require Prune and follow the same rule.
 func Run(req Request) (*Report, error) {
 	if req.Target == "" {
 		return nil, errors.New("install: target directory is required")
@@ -87,548 +71,353 @@ func Run(req Request) (*Report, error) {
 		return nil, errors.New("install: catalog filesystem is required")
 	}
 	report := &Report{}
-
-	lock, err := LoadLock(req.Target)
-	if err != nil && !errors.Is(err, ErrNoLock) {
+	root, err := os.OpenRoot(req.Target)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return report, err
 	}
-	if lock == nil {
-		lock = &Lock{Version: LockVersion}
-	}
-	locked, err := lock.index()
-	if err != nil {
-		return report, err
+	if root != nil {
+		defer root.Close()
 	}
 
 	planned := map[string]*plannedFile{}
-	owners := map[string][]string{}
 	var order []string
-	var items []plannedItem
-
-	addPlanned := func(owner string, f harness.File, reconcile bool) error {
-		if f.Path == "" {
-			return fmt.Errorf("install: %s planned an empty path", owner)
-		}
-		if existing, ok := planned[f.Path]; ok {
-			if !bytes.Equal(existing.content, f.Content) {
-				return fmt.Errorf("install: conflicting plans for %s", f.Path)
+	add := func(adapter harness.Adapter, files []harness.File, unchanged bool) error {
+		for _, file := range files {
+			if existing, ok := planned[file.Path]; ok {
+				if !bytes.Equal(existing.file.Content, file.Content) {
+					return fmt.Errorf("install: conflicting plans for %s", file.Path)
+				}
+				existing.harnesses = appendUnique(existing.harnesses, adapter.ID())
+				continue
 			}
-			existing.merge = existing.merge || f.Merge
-			existing.reconcile = existing.reconcile || reconcile
-		} else {
-			planned[f.Path] = &plannedFile{
-				path:      f.Path,
-				content:   f.Content,
-				merge:     f.Merge,
-				reconcile: reconcile,
-				source:    f.Source,
-			}
-			order = append(order, f.Path)
+			planned[file.Path] = &plannedFile{file, []string{adapter.ID()}, unchanged}
+			order = append(order, file.Path)
 		}
-		owners[f.Path] = appendUnique(owners[f.Path], owner)
-		return nil
-	}
-	addFiles := func(a harness.Adapter, kind, id, source string, files []harness.File) error {
-		for _, f := range files {
-			if err := addPlanned(a.ID(), f, false); err != nil {
-				return err
-			}
-		}
-		items = append(items, plannedItem{harness: a.ID(), kind: kind, id: id, source: source, files: files})
 		return nil
 	}
 
-	// Desired keys for the selection, and the MCPs each selected harness keeps.
-	desired := map[string]bool{}
-	selectedHarness := map[string]bool{}
-	selectedMCPs := map[string][]models.MCP{}
-	for _, a := range req.Adapters {
-		selectedHarness[a.ID()] = true
-		if a.SupportsSkills() {
-			for _, s := range req.Skills {
-				desired[itemKey(a.ID(), KindSkill, s.ID)] = true
-			}
-		}
-		if len(req.MCPs) > 0 {
-			selectedMCPs[a.ID()] = req.MCPs
-			for _, m := range req.MCPs {
-				desired[itemKey(a.ID(), KindMCP, m.Slug)] = true
-			}
-		}
-	}
-
-	// Installed items that are no longer selected.
-	removed := map[string]bool{}
-	var skillItems []LockItem
-	removedMCPItems := map[string][]LockItem{}
-	if req.Prune {
-		for _, item := range lock.Items {
-			k := itemKey(item.Harness, item.Kind, item.ID)
-			if desired[k] {
-				continue
-			}
-			removed[k] = true
-			switch item.Kind {
-			case KindSkill:
-				skillItems = append(skillItems, item)
-			case KindMCP:
-				removedMCPItems[item.Harness] = append(removedMCPItems[item.Harness], item)
-			}
-		}
-	}
-
-	mcpBySlug := map[string]models.MCP{}
-	if len(removedMCPItems) > 0 {
-		if mcps, err := loadMCPs(req.Source); err == nil {
-			for _, m := range mcps {
-				mcpBySlug[m.Slug] = m
-			}
-		}
-	}
-	resolveMCP := func(item LockItem) models.MCP {
-		if m, ok := mcpBySlug[item.ID]; ok {
-			return m
-		}
-		return models.MCP{Slug: item.ID, MCPSpec: models.MCPSpec{ID: item.ID}}
-	}
-	dropFor := func(h string) []models.MCP {
-		var drop []models.MCP
-		for _, item := range removedMCPItems[h] {
-			drop = append(drop, resolveMCP(item))
-		}
-		return drop
-	}
-
-	var deletions []deletion
-	var removalChanges []Change
-
-	// An item is removed atomically: if any existing managed file is modified it
-	// is kept whole (files and lock entry) unless Force; missing files never
-	// block removal.
-	itemModified := func(files map[string]string) string {
-		for p, hash := range files {
-			dest, ok := managedDest(req.Target, p)
-			if !ok {
-				continue
-			}
-			current, err := os.ReadFile(dest)
-			if err != nil {
-				continue
-			}
-			if Hash(current) != hash {
-				return p
-			}
-		}
-		return ""
-	}
-
-	removeItemFiles := func(item LockItem, protected map[string]bool) {
-		paths := make([]string, 0, len(item.Files))
-		for p := range item.Files {
-			paths = append(paths, p)
-		}
-		sort.Strings(paths)
-		for _, p := range paths {
-			if protected[p] {
-				continue
-			}
-			dest, ok := managedDest(req.Target, p)
-			if !ok {
-				continue
-			}
-			if _, err := os.Stat(dest); err != nil {
-				continue
-			}
-			deletions = append(deletions, deletion{path: p, hash: item.Files[p]})
-			removalChanges = append(removalChanges, Change{
-				Action:    ActionRemove,
-				Path:      p,
-				Item:      item.ID,
-				Harnesses: []string{item.Harness},
-				Source:    item.Source,
-			})
-		}
-	}
-
-	recordServerRemovals := func(h string, lockItems []LockItem) {
-		for _, item := range lockItems {
-			if !removed[itemKey(item.Harness, item.Kind, item.ID)] {
-				continue
-			}
-			mcp := resolveMCP(item)
-			for p := range item.Files {
-				removalChanges = append(removalChanges, Change{
-					Action:    ActionRemove,
-					Path:      p,
-					Item:      mcp.ID,
-					Harnesses: []string{h},
-					Source:    item.Source,
-				})
-			}
-		}
-	}
-
-	// A config that would become empty is deleted; if it is modified it is kept
-	// whole and the dropped items stay locked.
-	recordConfigDeletes := func(h string, deletes []string) {
-		for _, p := range deletes {
-			dest, ok := managedDest(req.Target, p)
-			if !ok {
-				continue
-			}
-			var owners []LockItem
-			for _, item := range lock.Items {
-				if item.Harness != h {
-					continue
-				}
-				if _, ok := item.Files[p]; ok {
-					owners = append(owners, item)
-				}
-			}
-			if len(owners) == 0 {
-				continue
-			}
-			current, err := os.ReadFile(dest)
-			if errors.Is(err, fs.ErrNotExist) {
-				continue
-			}
-			if err != nil || (!req.Force && Hash(current) != owners[0].Files[p]) {
-				for _, item := range owners {
-					delete(removed, itemKey(item.Harness, item.Kind, item.ID))
-				}
-				report.Warnings = append(report.Warnings,
-					fmt.Sprintf("kept modified %s %s: %s", owners[0].Kind, owners[0].ID, p))
-				continue
-			}
-			deletions = append(deletions, deletion{path: p, hash: owners[0].Files[p]})
-		}
-	}
-
-	for _, a := range req.Adapters {
-		if len(req.Skills) > 0 {
-			if !a.SupportsSkills() {
-				report.Warnings = append(report.Warnings,
-					fmt.Sprintf("%s does not support skills; skipped %d skill(s)", a.Name(), len(req.Skills)))
-			} else {
-				for _, skill := range req.Skills {
-					files, err := a.PlanSkills(req.Target, []models.Skill{skill}, req.Source)
-					if err != nil {
-						return report, err
-					}
-					if err := addFiles(a, KindSkill, skill.ID, skill.Dir, files); err != nil {
-						return report, err
-					}
-				}
-			}
-		}
-
-		drop := dropFor(a.ID())
-		if len(drop) > 0 {
-			remover, ok := a.(harness.MCPRemover)
-			if !ok {
-				report.Warnings = append(report.Warnings,
-					fmt.Sprintf("%s: adapter does not support MCP removal; left unchanged", a.Name()))
-				if len(req.MCPs) > 0 {
-					files, err := a.PlanMCPs(req.Target, req.MCPs, req.Source)
-					if err != nil {
-						return report, err
-					}
-					for _, mcp := range req.MCPs {
-						if err := addFiles(a, KindMCP, mcp.Slug, mcp.Dir, files); err != nil {
-							return report, err
-						}
-					}
-				}
-				continue
-			}
-			rewrites, deletes, err := remover.PlanMCPRemoval(req.Target, req.MCPs, drop, req.Source)
-			if err != nil {
-				return report, err
-			}
-			for _, f := range rewrites {
-				if err := addPlanned(a.ID(), f, true); err != nil {
-					return report, err
-				}
-			}
-			for _, mcp := range req.MCPs {
-				if err := addFiles(a, KindMCP, mcp.Slug, mcp.Dir, rewrites); err != nil {
-					return report, err
-				}
-			}
-			recordConfigDeletes(a.ID(), deletes)
-			recordServerRemovals(a.ID(), removedMCPItems[a.ID()])
-			continue
-		}
-
-		if len(req.MCPs) > 0 {
-			note := ""
-			if noted, ok := a.(harness.MCPConfigReporter); ok {
-				note = noted.MCPConfigNote()
-			}
-			if note != "" {
-				report.Warnings = append(report.Warnings, fmt.Sprintf("%s: %s", a.Name(), note))
-			} else {
-				files, err := a.PlanMCPs(req.Target, req.MCPs, req.Source)
-				if err != nil {
-					return report, err
-				}
-				for _, mcp := range req.MCPs {
-					if err := addFiles(a, KindMCP, mcp.Slug, mcp.Dir, files); err != nil {
-						return report, err
-					}
-				}
-			}
-		}
-	}
-
-	// Harnesses that were dropped entirely still need their MCP config cleaned.
-	harnessKeys := make([]string, 0, len(removedMCPItems))
-	for h := range removedMCPItems {
-		harnessKeys = append(harnessKeys, h)
-	}
-	sort.Strings(harnessKeys)
-	for _, h := range harnessKeys {
-		if selectedHarness[h] {
-			continue
-		}
-		a, ok := harness.Get(h)
-		if !ok {
-			report.Warnings = append(report.Warnings, fmt.Sprintf("cannot remove MCP config for unknown harness %q", h))
-			continue
-		}
-		remover, ok := a.(harness.MCPRemover)
-		if !ok {
+	selected := map[string]harness.Adapter{}
+	var adapters []harness.Adapter
+	for _, adapter := range req.Adapters {
+		selected[adapter.ID()] = adapter
+		adapters = append(adapters, adapter)
+		if !adapter.SupportsSkills() && len(req.Skills) > 0 {
 			report.Warnings = append(report.Warnings,
-				fmt.Sprintf("%s: adapter does not support MCP removal; left unchanged", a.Name()))
+				fmt.Sprintf("%s does not support skills; skipped %d skill(s)", adapter.Name(), len(req.Skills)))
 			continue
 		}
-		rewrites, deletes, err := remover.PlanMCPRemoval(req.Target, nil, dropFor(h), req.Source)
+		if len(req.Skills) == 0 {
+			continue
+		}
+		files, err := adapter.PlanSkills(req.Target, req.Skills, req.Source)
 		if err != nil {
 			return report, err
 		}
-		for _, f := range rewrites {
-			if err := addPlanned(h, f, true); err != nil {
+		if err := add(adapter, files, false); err != nil {
+			return report, err
+		}
+	}
+
+	var installed []InstalledItem
+	catalogMCPs := map[string]models.MCP{}
+	if req.Prune && root != nil {
+		cat, err := Load(req.Source)
+		if err != nil {
+			return report, err
+		}
+		for _, mcp := range cat.MCPs() {
+			catalogMCPs[mcp.Slug] = mcp
+		}
+		for _, adapter := range harness.All() {
+			if selected[adapter.ID()] == nil {
+				adapters = append(adapters, adapter)
+			}
+		}
+		installed, err = discover(cat, req.Target, root, adapters)
+		if err != nil {
+			return report, err
+		}
+	}
+
+	var removals []Change
+	deletions := map[string]fileOperation{}
+	remove := func(change Change, before []byte) {
+		deletions[change.Path] = fileOperation{path: change.Path, before: before, action: ActionRemove}
+		removals = append(removals, change)
+	}
+	mcpItems := map[string][]InstalledItem{}
+	for _, item := range installed {
+		if item.Kind == KindMCP {
+			mcpItems[item.Harness] = append(mcpItems[item.Harness], item)
+			continue
+		}
+		if selected[item.Harness] != nil && containsSkill(req.Skills, item.ID) {
+			continue
+		}
+		if path := modifiedPath(item); !req.Force && path != "" {
+			warnModified(report, item, path)
+			continue
+		}
+		for _, file := range item.Files {
+			if planned[file.Path] != nil || file.Status == Missing {
+				continue
+			}
+			remove(Change{ActionRemove, file.Path, item.ID, []string{item.Harness}, "skills/" + item.ID}, file.current)
+		}
+	}
+
+	var conflicts []string
+	configBefore := map[string][]byte{}
+	for _, adapter := range adapters {
+		var keep []models.MCP
+		if selected[adapter.ID()] != nil {
+			keep = req.MCPs
+		}
+		if noted, ok := adapter.(harness.MCPConfigReporter); ok && len(keep) > 0 && noted.MCPConfigNote() != "" {
+			report.Warnings = append(report.Warnings, fmt.Sprintf("%s: %s", adapter.Name(), noted.MCPConfigNote()))
+			continue
+		}
+		items := mcpItems[adapter.ID()]
+		if !req.Prune {
+			items, err = inspectMCPs(req.Target, root, adapter, keep, req.Source)
+			if err != nil {
 				return report, err
 			}
 		}
-		recordConfigDeletes(h, deletes)
-		recordServerRemovals(h, removedMCPItems[h])
-	}
-
-	// Skill items: remove atomically, protecting paths the selection still needs.
-	if req.Prune && len(skillItems) > 0 {
-		protected := map[string]bool{}
-		for p := range planned {
-			protected[p] = true
-		}
-		for _, item := range skillItems {
-			if modified := itemModified(item.Files); modified != "" && !req.Force {
-				delete(removed, itemKey(item.Harness, item.Kind, item.ID))
-				report.Warnings = append(report.Warnings,
-					fmt.Sprintf("kept modified %s %s: %s", item.Kind, item.ID, modified))
+		var drop []models.MCP
+		var dropChanges []Change
+		matching := 0
+		for _, item := range items {
+			for _, file := range item.Files {
+				configBefore[file.Path] = file.current
+			}
+			path := modifiedPath(item)
+			if containsMCP(keep, item.ID) {
+				if path == "" {
+					matching++
+				} else if !req.Force {
+					conflicts = appendUnique(conflicts, path)
+					report.Changes = append(report.Changes, Change{ActionConflict, path, item.ID, []string{item.Harness}, "mcps/" + item.ID})
+				}
 				continue
 			}
-			removeItemFiles(item, protected)
+			if path != "" && !req.Force {
+				warnModified(report, item, path)
+				continue
+			}
+			mcp := catalogMCPs[item.ID]
+			drop = append(drop, mcp)
+			for _, file := range item.Files {
+				dropChanges = append(dropChanges, Change{ActionRemove, file.Path, mcp.ID, []string{item.Harness}, mcp.Dir})
+			}
+		}
+
+		if len(drop) == 0 {
+			if len(keep) == 0 {
+				continue
+			}
+			files, err := adapter.PlanMCPs(req.Target, keep, req.Source)
+			if err != nil {
+				return report, err
+			}
+			if err := add(adapter, files, matching == len(keep)); err != nil {
+				return report, err
+			}
+			continue
+		}
+
+		remover := adapter.(harness.MCPRemover)
+		rewrites, deletes, err := remover.PlanMCPRemoval(req.Target, keep, drop, req.Source)
+		if err != nil {
+			return report, err
+		}
+		if err := add(adapter, rewrites, false); err != nil {
+			return report, err
+		}
+		blocked := map[string]bool{}
+		if !req.Force && len(deletes) > 0 {
+			baseline, _, err := remover.PlanMCPRemoval(req.Target, nil, nil, req.Source)
+			if err != nil {
+				return report, err
+			}
+			for _, file := range baseline {
+				if slices.Contains(deletes, file.Path) && !sameConfig(configBefore[file.Path], file.Content) {
+					blocked[file.Path] = true
+				}
+			}
+		}
+		for _, change := range dropChanges {
+			switch {
+			case blocked[change.Path]:
+				report.Warnings = append(report.Warnings, fmt.Sprintf("kept modified mcp %s: %s", change.Item, change.Path))
+			case slices.Contains(deletes, change.Path):
+				remove(change, configBefore[change.Path])
+			default:
+				removals = append(removals, change)
+			}
 		}
 	}
 
-	actions := make(map[string]Action, len(order))
-	var conflicts []string
+	var writes []fileOperation
 	for _, path := range order {
-		pf := planned[path]
-		dest := filepath.Join(req.Target, filepath.FromSlash(pf.path))
-		current, err := os.ReadFile(dest)
+		plan := planned[path]
+		current, err := readProjectFile(root, path)
+		if before, ok := configBefore[path]; ok && (err != nil || !bytes.Equal(current, before)) {
+			return report, changedDuringInstall(path)
+		}
 		var action Action
 		switch {
 		case errors.Is(err, fs.ErrNotExist):
 			action = ActionCreate
 		case err != nil:
-			return report, fmt.Errorf("install: read %s: %w", pf.path, err)
-		case bytes.Equal(current, pf.content):
+			return report, fmt.Errorf("install: read %s: %w", path, err)
+		case slices.Contains(conflicts, path):
+			continue
+		case plan.unchanged || bytes.Equal(current, plan.file.Content):
 			action = ActionKeep
+		case plan.file.Merge:
+			action = ActionMerge
+		case req.Force:
+			action = ActionUpdate
 		default:
-			lockedHash, tracked := locked[pf.path]
-			switch {
-			case tracked && Hash(current) == lockedHash:
-				action = ActionUpdate
-			case pf.reconcile:
-				// Reconcile preserves unrelated keys, so a modified config is safe.
-				action = ActionUpdate
-			case pf.merge && !tracked:
-				action = ActionMerge
-			case req.Force:
-				action = ActionUpdate
-			default:
-				action = ActionConflict
-				conflicts = append(conflicts, pf.path)
-			}
+			action = ActionConflict
+			conflicts = append(conflicts, path)
 		}
-		actions[path] = action
 		report.Changes = append(report.Changes, Change{
-			Action:    action,
-			Path:      pf.path,
-			Harnesses: owners[path],
-			Source:    pf.source,
+			Action: action, Path: path, Harnesses: plan.harnesses, Source: plan.file.Source,
 		})
+		if action == ActionCreate || action == ActionMerge || action == ActionUpdate {
+			writes = append(writes, fileOperation{path, current, plan.file.Content, action})
+		}
 	}
-
 	if len(conflicts) > 0 {
 		return report, fmt.Errorf("install: refusing to overwrite %d modified file(s) without --force: %s",
 			len(conflicts), strings.Join(conflicts, ", "))
 	}
 
-	sort.Slice(removalChanges, func(i, j int) bool {
-		if removalChanges[i].Path != removalChanges[j].Path {
-			return removalChanges[i].Path < removalChanges[j].Path
-		}
-		return removalChanges[i].Item < removalChanges[j].Item
-	})
-	removalChanges = dedupeRemovals(removalChanges)
-	report.Changes = append(report.Changes, removalChanges...)
-	deletions = dedupeDeletions(deletions)
-
-	newLock := lock.clone()
-	if req.Prune {
-		kept := make([]LockItem, 0, len(newLock.Items))
-		for _, item := range newLock.Items {
-			if removed[itemKey(item.Harness, item.Kind, item.ID)] {
-				continue
-			}
-			kept = append(kept, item)
-		}
-		newLock.Items = kept
-	}
-	for _, item := range items {
-		files := make(map[string]string, len(item.files))
-		for _, f := range item.files {
-			if pf, ok := planned[f.Path]; ok {
-				files[f.Path] = Hash(pf.content)
-			}
-		}
-		newLock.upsert(LockItem{
-			Harness: item.harness,
-			Kind:    item.kind,
-			ID:      item.id,
-			Source:  item.source,
-			Files:   files,
-		})
-	}
-	report.Lock = newLock
-
-	if req.DryRun {
+	removals = sortedRemovals(removals)
+	report.Changes = append(report.Changes, removals...)
+	if req.DryRun || len(writes)+len(deletions) == 0 {
 		return report, nil
 	}
-
-	for _, d := range deletions {
-		dest, ok := managedDest(req.Target, d.path)
+	if root == nil {
+		if err := os.MkdirAll(req.Target, 0o755); err != nil {
+			return report, err
+		}
+		root, err = os.OpenRoot(req.Target)
+		if err != nil {
+			return report, err
+		}
+		defer root.Close()
+	}
+	for _, op := range writes {
+		if err := applyOperation(root, op); err != nil {
+			return report, err
+		}
+	}
+	for _, change := range removals {
+		op, ok := deletions[change.Path]
 		if !ok {
 			continue
 		}
-		if err := os.Remove(dest); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return report, fmt.Errorf("install: remove %s: %w", d.path, err)
+		if err := applyOperation(root, op); err != nil {
+			return report, err
 		}
-		pruneEmptyDirs(req.Target, filepath.Dir(dest))
-	}
-
-	for _, path := range order {
-		if actions[path] == ActionKeep {
-			continue
-		}
-		pf := planned[path]
-		dest := filepath.Join(req.Target, filepath.FromSlash(pf.path))
-		if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
-			return report, fmt.Errorf("install: create directory for %s: %w", pf.path, err)
-		}
-		if err := os.WriteFile(dest, pf.content, 0o644); err != nil {
-			return report, fmt.Errorf("install: write %s: %w", pf.path, err)
-		}
-	}
-	if err := SaveLock(req.Target, newLock); err != nil {
-		return report, err
+		delete(deletions, op.path)
 	}
 	return report, nil
 }
 
-func itemKey(h, kind, id string) string { return h + "\x00" + kind + "\x00" + id }
+func applyOperation(root *os.Root, op fileOperation) error {
+	current, err := readProjectFile(root, op.path)
+	missing := errors.Is(err, fs.ErrNotExist)
+	if err != nil && !missing {
+		return fmt.Errorf("install: read %s: %w", op.path, err)
+	}
+	if op.action == ActionRemove && missing {
+		return nil
+	}
+	if (op.action == ActionCreate && !missing) ||
+		(op.action != ActionCreate && (missing || !bytes.Equal(current, op.before))) {
+		return changedDuringInstall(op.path)
+	}
+	path := filepath.FromSlash(op.path)
+	if op.action == ActionRemove {
+		if err := root.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("install: remove %s: %w", op.path, err)
+		}
+		for dir := filepath.Dir(path); dir != "."; dir = filepath.Dir(dir) {
+			if err := root.Remove(dir); err != nil {
+				break
+			}
+		}
+		return nil
+	}
+	if err := root.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return fmt.Errorf("install: create directory for %s: %w", op.path, err)
+	}
+	if err := root.WriteFile(path, op.content, 0o644); err != nil {
+		return fmt.Errorf("install: write %s: %w", op.path, err)
+	}
+	return nil
+}
 
-func dedupeRemovals(in []Change) []Change {
-	seen := map[string]int{}
-	out := in[:0]
-	for _, c := range in {
-		k := c.Path + "\x00" + c.Item
-		if i, ok := seen[k]; ok {
-			out[i].Harnesses = mergeUnique(out[i].Harnesses, c.Harnesses)
+func changedDuringInstall(path string) error {
+	return fmt.Errorf("install: %s changed while applying the plan; retry the command", path)
+}
+
+func modifiedPath(item InstalledItem) string {
+	for _, file := range item.Files {
+		if file.Status == Modified {
+			return file.Path
+		}
+	}
+	return ""
+}
+
+func warnModified(report *Report, item InstalledItem, path string) {
+	report.Warnings = append(report.Warnings, fmt.Sprintf("kept modified %s %s: %s", item.Kind, item.ID, path))
+}
+
+func containsSkill(skills []models.Skill, id string) bool {
+	for _, skill := range skills {
+		if skill.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+func containsMCP(mcps []models.MCP, id string) bool {
+	for _, mcp := range mcps {
+		if mcp.Slug == id {
+			return true
+		}
+	}
+	return false
+}
+
+func sortedRemovals(changes []Change) []Change {
+	sort.SliceStable(changes, func(i, j int) bool {
+		if changes[i].Path != changes[j].Path {
+			return changes[i].Path < changes[j].Path
+		}
+		return changes[i].Item < changes[j].Item
+	})
+	unique := changes[:0]
+	for _, change := range changes {
+		if last := len(unique) - 1; last >= 0 && unique[last].Path == change.Path && unique[last].Item == change.Item {
+			unique[last].Harnesses = appendUnique(unique[last].Harnesses, change.Harnesses[0])
 			continue
 		}
-		seen[k] = len(out)
-		out = append(out, c)
+		unique = append(unique, change)
 	}
-	return out
-}
-
-func dedupeDeletions(in []deletion) []deletion {
-	seen := map[string]bool{}
-	out := in[:0]
-	for _, d := range in {
-		if seen[d.path] {
-			continue
-		}
-		seen[d.path] = true
-		out = append(out, d)
-	}
-	return out
-}
-
-func mergeUnique(values, extra []string) []string {
-	for _, v := range extra {
-		values = appendUnique(values, v)
-	}
-	return values
-}
-
-func managedDest(target, rel string) (string, bool) {
-	clean := filepath.Clean(filepath.FromSlash(rel))
-	if filepath.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
-		return "", false
-	}
-	dest := filepath.Join(target, clean)
-	inside, err := filepath.Rel(target, dest)
-	if err != nil || inside == ".." || strings.HasPrefix(inside, ".."+string(filepath.Separator)) {
-		return "", false
-	}
-	return dest, true
-}
-
-func pruneEmptyDirs(target, dir string) {
-	targetAbs, err := filepath.Abs(target)
-	if err != nil {
-		return
-	}
-	dirAbs, err := filepath.Abs(dir)
-	if err != nil {
-		return
-	}
-	for dirAbs != targetAbs {
-		entries, err := os.ReadDir(dirAbs)
-		if err != nil || len(entries) > 0 {
-			return
-		}
-		if err := os.Remove(dirAbs); err != nil {
-			return
-		}
-		parent := filepath.Dir(dirAbs)
-		if parent == dirAbs {
-			return
-		}
-		dirAbs = parent
-	}
+	return unique
 }
 
 func appendUnique(values []string, value string) []string {
-	for _, v := range values {
-		if v == value {
-			return values
-		}
+	if slices.Contains(values, value) {
+		return values
 	}
 	return append(values, value)
 }
