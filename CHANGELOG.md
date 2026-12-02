@@ -4,6 +4,13 @@ Notable changes to `stack` are recorded here.
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-02
+
+### Changed
+
+- The interactive setup, `stack doctor`, and `stack install --prune` now discover installed skills and MCP servers from project files. Existing `.stack-lock.json` files are ignored and can be deleted.
+- Content that differs from the current catalog is preserved unless you pass `--force`. This includes older catalog versions and local edits.
+
 ## [v0.2.1] - 2026-11-30
 
 ### Changed
