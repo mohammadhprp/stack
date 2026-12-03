@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Plan the user's assigned Jira tasks in active sprints and synchronize them to Notion with clearer titles and brief implementation plans using the jira and ntn CLIs. Use when asked to spec sprint work, plan assigned Jira issues, move sprint tasks to Notion, or synchronize personal sprint plans. Keep Jira unchanged. Not for generic feature specifications or implementing tasks; use implement for a linked Notion task.
+description: Plan the user’s assigned Jira tasks in active sprints and synchronize implementation briefs and sprint plans to Notion using the jira and ntn CLIs. Use when asked to spec sprint work, plan assigned Jira issues, or move personal sprint plans to Notion. Keep Jira read-only.
 compatibility: Requires authenticated ankitpokhrel/jira-cli (jira), Notion CLI (ntn), exported environment settings, and local filesystem access for sync state.
 ---
 

@@ -1,7 +1,8 @@
 ---
 name: backend-best-practices
 description: Consolidated best practices for backend engineering — API design, data, security, testing, observability, performance, debugging, architecture, and refactoring.
-version: 0.1.0
+metadata:
+  version: "0.1.0"
 ---
 
 # Backend Best Practices

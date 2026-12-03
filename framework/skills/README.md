@@ -25,19 +25,21 @@ See [UPSTREAM.md](UPSTREAM.md) for source pins, licenses, and refresh decisions.
 | [frontend-design](./frontend-design/SKILL.md) | Distinctive, intentional visual design for new UI or reshaping existing UI — aesthetic direction, typography, and choices that don't read as templated defaults. | Building new interfaces, reshaping existing UI, or escaping generic AI-generated design looks. |
 | [go-best-practices](./go-best-practices/SKILL.md) | Apply idiomatic Go guidance for APIs, errors, concurrency, services, tests, and performance. | Writing, reviewing, debugging, or porting Go code. |
 | [grill-with-docs](./grill-with-docs/SKILL.md) | Grill a plan against the code and docs, update the domain glossary as terms settle, and offer ADRs for consequential trade-offs. | Explicit, single-session design interviews before implementation. |
+| [gh](./gh/SKILL.md) | Use the GitHub CLI to inspect and manage GitHub resources. | GitHub repositories, issues, pull requests, Actions, and releases. |
 | [glab](./glab/SKILL.md) | Use the GitLab CLI (glab) to manage merge requests, issues, pipelines, and repositories from the command line. | Any project hosted on GitLab (SaaS or self-hosted). |
 | [humanizer](./humanizer/SKILL.md) | Remove signs of AI-generated writing from text — inflated importance, promotional language, em dash overuse, rule of three, AI vocabulary, and filler phrases. | Editing or reviewing prose to make it sound more natural and human-written. |
 | [jira-cli](./jira-cli/SKILL.md) | Use the Jira CLI (jira) to manage issues, sprints, epics, comments, transitions, and worklogs from the command line. | Any project using Jira (Cloud or self-hosted) for issue tracking. |
-| [commit](./commit/SKILL.md) | Create atomic Git commits with conventional messages. | Committing reviewed changes. |
 | [pull-request](./pull-request/SKILL.md) | Create or update GitHub pull requests (PRs). | GitHub contribution workflows. |
 | [merge-request](./merge-request/SKILL.md) | Create GitLab merge requests (MRs). | GitLab contribution workflows. |
+| [merge-risk](./merge-risk/SKILL.md) | Assess whether a proposed merge is risky. | Alignment, impact, verification, rollback cost, and production monitoring. |
+| [resolve-merge-conflicts](./resolve-merge-conflicts/SKILL.md) | Inspect and resolve compact Git conflict hunks. | Conflicts during a merge, rebase, cherry-pick, or stash pop. |
 | [review](./review/SKILL.md) | Perform comprehensive code quality reviews. | Diff reviews and production-readiness checks. |
-| [changelog](./changelog/SKILL.md) | Create or update `CHANGELOG.md` entries. | Release notes and unreleased changes. |
 | [release](./release/SKILL.md) | Prepare and tag semantic-versioned releases. | Release management. |
 | [rust-best-practices](./rust-best-practices/SKILL.md) | Write, review, and port idiomatic Rust using BeautifulRust's guidance. | Rust development, code reviews, and migrations to Rust. |
 | [laravel-best-practices](./laravel-best-practices/SKILL.md) | Apply Laravel framework and testing practices, with bundled package references for Boost, Echo, Octane, Scramble, and more. | Writing, reviewing, testing, or refactoring Laravel applications. |
 | [law-of-business](./law-of-business/SKILL.md) | Pressure-test a business, product, plan, pivot, price, or fundraise against the 21 laws of business distilled from 442 startup post-mortems. | Deciding whether to build, diagnosing a struggling business, and pressure-testing a plan, pivot, price, go-to-market, or fundraise. |
 | [perf-web-optimization](./perf-web-optimization/SKILL.md) | Optimize web performance: bundle size, images, caching, lazy loading, and overall page speed. | A slow site, large bundles, layout shifts, poor Time to Interactive, or low Lighthouse scores. |
+| [new-feature](./new-feature/SKILL.md) | Isolate a repository change in an authorized Git worktree. | Starting a feature, fix, or documentation change. |
 | [ponytail](./ponytail/SKILL.md) | Make the smallest complete change, review quality and complexity, and track deliberate shortcuts. | Coding with less unnecessary code; read-only change reviews, repository audits, debt ledgers, and upstream benchmark displays. |
 | [security-audit](./security-audit/SKILL.md) | Review security boundaries with source-grounded evidence, independent validation, and structured reports. | Focused security questions or full codebase audits with bounded, sandboxed local validation. |
 | [sentry](./sentry/SKILL.md) | Inspect issues and production errors with the Sentry CLI, retaining a read-only legacy API fallback. | Checking production errors, summarizing recent crashes, or pulling a production error report. |
@@ -69,9 +71,9 @@ Each skill entry follows this structure:
 skills/<skill-name>/
 ├── SKILL.md       # Full skill definition: triggers, workflow, standards references (Required)
 ├── examples.md    # Example output showing expected format (Required)
-├── references/    # Docs loaded into context as needed (Optinal)
-│   └── schemas.md      
-└── scripts/      # Executable code (bash/node/python) for deterministic/repetitive tasks (Optinal)
+├── references/    # Docs loaded into context as needed (Optional)
+│   └── schemas.md
+└── scripts/      # Executable code (bash/node/python) for deterministic/repetitive tasks (Optional)
     └── validate.sh
 ```
 
@@ -98,6 +100,3 @@ Before activating a skill, check:
 ## Related Repository Areas
 
 - [`mcps/`](../mcps/) contains the MCP (Model Context Protocol) server catalog.
-- [`plugins/`](../plugins/) contains the OpenCode plugin catalog.
-- [`references/standards/`](../references/standards/) contains canonical engineering rules.
-- [`references/templates/`](../references/templates/) contains reusable engineering deliverables.

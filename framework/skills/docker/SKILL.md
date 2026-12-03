@@ -1,6 +1,6 @@
 ---
 name: docker
-description: "Use this skill for any Docker work — writing, reviewing, or optimizing Dockerfiles (multi-stage builds, layer caching, BuildKit secrets, non-root users, image size), Dockerizing or scaffolding a project for the first time (.dockerignore, Dockerfile, compose.yaml), and wiring or debugging Docker Compose services (health checks, dependency ordering, volumes, networks, development overrides). Use it before any destructive Docker command — docker rm, docker system prune, docker image prune, docker volume rm, sbx rm and the like — even when the user just says 'clean up', 'wipe everything', 'start fresh', or 'force remove'. It also covers Docker Agent (cagent): agent.yaml configuration of agents, models/providers, toolsets and sub_agents; running agents with docker agent run (--safety, --sandbox, aliases, worktrees); and serving, sharing, or evaluating them (serve, share, eval). And it covers standalone Docker Sandboxes (sbx): the sandbox lifecycle, declarative sbxenv.yaml environments, spec.yaml kits, network policy, and credentials."
+description: "Build, review, and optimize Dockerfiles or set up and debug Docker Compose. Use for Dockerizing a project, build caching, image size, BuildKit secrets, service networking, health checks, and Docker cleanup or removal. Also covers Docker Agent (cagent), including agent.yaml, models, toolsets, sub-agents, run, serve, share, and eval, and local Docker Sandboxes (sbx), including lifecycle, environments, kits, network policy, and credentials."
 ---
 
 # Docker

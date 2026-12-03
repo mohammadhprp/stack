@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: "Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test target. Skip when the test path is unclear, expensive, or integration-heavy."
+description: "Use when explicitly asked for TDD, a failing test, or a regression test for a bug fix. Reproduce the bug with a focused check before fixing it, then verify the check passes."
 disable-model-invocation: true
 ---
 

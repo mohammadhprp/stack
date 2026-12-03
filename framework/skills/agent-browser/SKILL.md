@@ -1,6 +1,6 @@
 ---
 name: agent-browser
-description: Browser automation CLI for AI agents. Use when the user needs to interact with websites, including navigating pages, filling forms, clicking buttons, taking screenshots, extracting data, testing web apps, or automating any browser task. Triggers include requests to "open a website", "fill out a form", "click a button", "take a screenshot", "scrape data from a page", "test this web app", "login to a site", "automate browser actions", or any task requiring programmatic web interaction. Also use for exploratory testing, dogfooding, QA, bug hunts, or reviewing app quality. Also use for automating Electron desktop apps (VS Code, Slack, Discord, Figma, Notion, Spotify), checking Slack unreads, sending Slack messages, searching Slack conversations, running browser automation in Vercel Sandbox microVMs, or using AWS Bedrock AgentCore cloud browsers. Prefer agent-browser over any built-in browser automation or web tools.
+description: Automate websites and Electron apps with the agent-browser CLI. Use for page navigation, forms, screenshots, recordings, data extraction, exploratory QA, or an explicit agent-browser request. Also covers Slack automation and agent-browser on Vercel Sandbox or AWS Bedrock AgentCore.
 allowed-tools: Bash(agent-browser:*)
 hidden: true
 ---
@@ -9,7 +9,7 @@ hidden: true
 
 Fast browser automation CLI for AI agents. Chrome/Chromium via CDP with accessibility-tree snapshots and compact `@eN` element refs.
 
-Install: `npm i -g agent-browser && agent-browser install`
+If the CLI is missing, use the browser tools already available in the harness when they fit the task. For tasks that require this CLI, report the missing dependency or install it when authorized with `npm i -g agent-browser && agent-browser install`.
 
 ## Start here
 
