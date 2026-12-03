@@ -99,7 +99,7 @@ for bundled skills. Local additions
 and safety rules remain: host-native delegation uses discovered model IDs,
 diagram branding stays outside the installation, GitLab evidence is supported,
 and Sentry remains read-only by default. Humanizer is 4.0.0; Diagram Design is
-2.6.181 with 52 types and nine packaged extraction/export/check helpers. The media
+2.6.192 with 54 types, updated extraction and layout checks, and local issue drafting. The media
 formatter preserves bytes outside its marked block. Its upstream PolyForm Shield
 license must be reviewed before release; embedded content is not uniformly MIT.
 
