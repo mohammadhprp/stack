@@ -18,9 +18,7 @@ Notable changes to `stack` are recorded here.
 
 - Added no-JavaScript stylesheet fallbacks and prevented duplicate deferred script initialization in the web performance examples.
 
-### Known issues
-
-- Skill Creator fails regression checks for eval viewer HTML escaping, blank required metadata, archive overwrite protection, and excluding symlinks to files outside the skill directory.
+- Skill Creator escapes eval viewer text, rejects blank required metadata, and protects skill archives from overwrites and external symlinks.
 
 ## [v0.3.0] - 2026-12-02
 

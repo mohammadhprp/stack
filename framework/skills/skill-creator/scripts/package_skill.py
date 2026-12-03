@@ -86,18 +86,24 @@ def package_skill(skill_path, output_dir=None):
 
     skill_filename = output_path / f"{skill_name}.skill"
 
-    # Create the .skill file (zip format)
     try:
-        with zipfile.ZipFile(skill_filename, 'w', zipfile.ZIP_DEFLATED) as zipf:
-            # Walk through the skill directory, excluding build artifacts
-            for file_path in skill_path.rglob('*'):
-                if not file_path.is_file():
-                    continue
-                arcname = file_path.relative_to(skill_path.parent)
-                if should_exclude(arcname):
-                    print(f"  Skipped: {arcname}")
-                    continue
-                zipf.write(file_path, arcname)
+        entries = []
+        for file_path in skill_path.rglob("*"):
+            if file_path == skill_filename or not file_path.is_file():
+                continue
+            arcname = file_path.relative_to(skill_path.parent)
+            if should_exclude(arcname):
+                print(f"  Skipped: {arcname}")
+                continue
+            source = file_path.resolve()
+            if not source.is_relative_to(skill_path):
+                print(f"Error: file resolves outside the skill directory: {file_path}")
+                return None
+            entries.append((source, arcname))
+
+        with zipfile.ZipFile(skill_filename, "x", zipfile.ZIP_DEFLATED) as zipf:
+            for source, arcname in entries:
+                zipf.write(source, arcname)
                 print(f"  Added: {arcname}")
 
         print(f"\n✅ Successfully packaged skill to: {skill_filename}")
@@ -110,7 +116,9 @@ def package_skill(skill_path, output_dir=None):
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python utils/package_skill.py <path/to/skill-folder> [output-directory]")
+        print(
+            "Usage: python utils/package_skill.py <path/to/skill-folder> [output-directory]"
+        )
         print("\nExample:")
         print("  python utils/package_skill.py skills/public/my-skill")
         print("  python utils/package_skill.py skills/public/my-skill ./dist")
