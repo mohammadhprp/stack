@@ -91,6 +91,18 @@ The bundled workflows in 5.3.3 are unchanged from 5.3.2. Stack bundles operation
 | `references/verify-and-review.md` | Superpowers: [verification-before-completion](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md); Matt Pocock: [code-review](https://github.com/mattpocock/skills/blob/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/engineering/code-review/SKILL.md); pstack: [blast-radius](https://github.com/cursor/plugins/blob/e58dd043600587dbaf58ba315e7f2b38373eeb43/pstack/skills/blast-radius/SKILL.md) |
 | `references/submit.md` | Superpowers: [finishing-a-development-branch](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/finishing-a-development-branch/SKILL.md); Matt Pocock: [pr](https://github.com/mattpocock/skills/blob/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/engineering/pr/SKILL.md) |
 
+## Upstream review — 2026-12-03
+
+| Skill | Result |
+| --- | --- |
+| `diagram-design` | Updated to 2.6.192. Added packet structures and procedure charts, improved Mermaid state imports and layout diagnostics, and bundled issue drafting with local-only previews and opt-in network actions. |
+| `docker` | Updated guidance for supplying credentials and for verifying projects when helpers are unavailable. Kept the v2 sandbox references and did not add upstream plugin packaging or eval fixtures. |
+| `laravel-best-practices` | Updated Laravel Boost's guidance to account for projects without a frontend manifest or a conventional feature-test directory. The checked companion package skill paths had no changes. |
+| `yolo` | Matt Pocock's `implement` now commits before review. Kept Stack's review and submission checkpoints; the earlier pin still describes the material used. |
+| `ponytail`, `rust-best-practices`, `unslop` | Newer revisions changed Ponytail hooks and plugin docs, BeautifulRust MCP and packaging, or pstack's agent configuration. The bundled workflows did not need those changes. |
+
+No material changes were found for the other directly comparable skill paths. Go and Laravel have multiple reference sources rather than one upstream skill release.
+
 ## Upstream review — 2026-11-30
 
 Reviewed all 42 bundled skills. The comparison uses the skill files and companion resources relevant to Stack, rather than treating every upstream repository change as a skill update.

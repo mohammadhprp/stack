@@ -4,6 +4,24 @@ Notable changes to `stack` are recorded here.
 
 ## [Unreleased]
 
+## [v0.3.1] - 2026-12-03
+
+### Changed
+
+- Updated Diagram Design to 2.6.192 with packet structures, procedure charts, better Mermaid imports and layout checks, and local issue drafting.
+- Refreshed Docker credential and verification guidance and Laravel Boost guidance for projects without a frontend manifest or a conventional feature-test directory.
+- Centralized bundled skill source pins, adaptation notes, and license references in `framework/skills/UPSTREAM.md`. Standalone notices still ship with the relevant skills and assets.
+- Refined skill activation and Git workflow guidance, including staging selected changes, summarizing commits without rewriting history, and verifying release tags.
+- Updated Skill Creator's benchmark, trigger optimization, and packaging instructions and changed its viewer, packager, and validator.
+
+### Fixed
+
+- Added no-JavaScript stylesheet fallbacks and prevented duplicate deferred script initialization in the web performance examples.
+
+### Known issues
+
+- Skill Creator fails regression checks for eval viewer HTML escaping, blank required metadata, archive overwrite protection, and excluding symlinks to files outside the skill directory.
+
 ## [v0.3.0] - 2026-12-02
 
 ### Changed
