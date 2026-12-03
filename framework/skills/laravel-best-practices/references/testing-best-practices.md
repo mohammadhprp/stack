@@ -19,8 +19,8 @@ Read this section before you write a test.
 - Exercise declarations through behavior instead of repeating their text.
 - Leave framework behavior to framework tests. Testing project configuration is not testing the framework. A constrained relationship, cast, scope, or validation rule belongs to this project.
 - Keep every test that can detect a distinct defect. When two tests detect the same defect, trim the higher-layer test to one case and report the duplication. Do not delete an existing test.
-- Write a feature test first. Write a unit test only for logic that does not use the framework.
-- Write a feature test for every behavior reachable through a request. Real-browser tests require `pestphp/pest-plugin-browser` and a browser download, neither of which this project installs. Mention the package only if the user asks for a real-browser test.
+- If the project has `tests/Feature`, start there for behavior reachable through a request. Use unit tests for logic that does not use the framework. If the project uses a different test layout, follow its conventions.
+- Write browser tests only for behavior that request tests cannot reach, and only if the project already uses Pest's browser plugin or Laravel Dusk. Mention installing either only if the user asks for a real-browser test.
 - Judge an architecture test by the convention it protects, not by the rules above. An `arch()` test declares a rule for an entire directory, such as the parent class of every model, the classes that may use an enum, or the methods every factory declares. It intentionally checks declarations and fails when a new file breaks the convention.
 - Use the test tools that the project installs. Add a new test dependency, plugin, or browser only after the user asks for it.
 

@@ -6,7 +6,7 @@ Use the APIs that match the installed PHP and package versions. Check `php -v` a
 
 Before relying on a package's API, confirm its installed version:
 - PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
-- JS packages: check `package.json` for declared constraints and the lockfile or installed packages for resolved versions.
+- If the project has a `package.json`, check it for declared JS package constraints and check the lockfile or installed packages for resolved versions.
 
 ## Skills Activation
 
@@ -29,7 +29,7 @@ Use the relevant domain guidance when you start work in that domain.
 
 ## Frontend Bundling
 
-- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
+- If the project has a `package.json` and a frontend change doesn't show in the UI or Vite reports a missing manifest entry, use the project's configured build or dev script.
 
 ## Documentation Files
 

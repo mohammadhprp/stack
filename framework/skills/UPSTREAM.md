@@ -56,9 +56,9 @@ Stack adapts these MIT-licensed sources into plain Markdown without Boost's Blad
 
 | Bundled guidance | Pinned upstream material |
 | --- | --- |
-| Laravel rules and testing best practices | [Laravel Boost's Laravel skills](https://github.com/laravel/boost/tree/7b70eb11fa402e6edb3ee1b1ed05c92ae5927bd0/.ai/laravel/skill) |
-| Boost project guidelines and convention discovery | [Boost's foundation](https://github.com/laravel/boost/blob/7b70eb11fa402e6edb3ee1b1ed05c92ae5927bd0/.ai/foundation.blade.php) and [Boost guidelines and skills](https://github.com/laravel/boost/tree/7b70eb11fa402e6edb3ee1b1ed05c92ae5927bd0/.ai/boost) |
-| Pennant and Tailwind CSS | Boost's [Pennant](https://github.com/laravel/boost/tree/7b70eb11fa402e6edb3ee1b1ed05c92ae5927bd0/.ai/pennant/skill) and [Tailwind CSS](https://github.com/laravel/boost/tree/7b70eb11fa402e6edb3ee1b1ed05c92ae5927bd0/.ai/tailwindcss) skills |
+| Laravel rules and testing best practices | [Laravel Boost's Laravel skills](https://github.com/laravel/boost/tree/7d886a5f256dae52cdbf24eaef58e1b42b1387ab/.ai/laravel/skill) |
+| Boost project guidelines and convention discovery | [Boost's foundation](https://github.com/laravel/boost/blob/7d886a5f256dae52cdbf24eaef58e1b42b1387ab/.ai/foundation.blade.php) and [Boost guidelines and skills](https://github.com/laravel/boost/tree/7d886a5f256dae52cdbf24eaef58e1b42b1387ab/.ai/boost) |
+| Pennant and Tailwind CSS | Boost's [Pennant](https://github.com/laravel/boost/tree/7d886a5f256dae52cdbf24eaef58e1b42b1387ab/.ai/pennant/skill) and [Tailwind CSS](https://github.com/laravel/boost/tree/7d886a5f256dae52cdbf24eaef58e1b42b1387ab/.ai/tailwindcss) skills |
 | Broadcasting | [Laravel Echo's Boost skill](https://github.com/laravel/echo/blob/67a0cbeefe855893f2c0f759e5365f79fe88751b/packages/laravel-echo/resources/boost/skills/echo-development/SKILL.blade.php) |
 | Octane | [Laravel Octane's Boost skill](https://github.com/laravel/octane/blob/0ad9c3d89d2a37b8f839f49c31a25f41a6f30f56/resources/boost/skills/octane-development/SKILL.md) |
 | Scout, Pulse, Passport | [Scout](https://github.com/laravel/scout/tree/6f6560dbcda3ec99d9ba90bd6eebed5e0f16e363/resources/boost/skills), [Pulse](https://github.com/laravel/pulse/tree/33cc6fc68cd3052aa06227e88e8d933dd3d70a51/resources/boost/skills), and [Passport](https://github.com/laravel/passport/tree/12cafd6c7fc8debbacaae71919cfb45332379ecf/resources/boost/skills) |
