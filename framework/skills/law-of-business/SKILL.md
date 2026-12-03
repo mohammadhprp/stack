@@ -1,7 +1,6 @@
 ---
 name: law-of-business
 description: "Use this skill when deciding whether a business, product, or idea is worth building, when diagnosing a struggling company, or when pressure-testing a plan, pivot, price, go-to-market, or fundraise before it fails. Triggers include is this a good business, should I build this, why do startups fail, why did we stall, what kills companies like mine, red flags, should I pivot, pressure-test my plan, is this a good idea, go/no-go, unit economics, runway, product-market fit, burn rate, CAC vs LTV, and will this work. It codifies the 21 laws of business distilled from 442 real startup post-mortems, names the mechanism and the cases behind each, and refuses generic startup advice."
-license: MIT
 ---
 
 # Law of Business

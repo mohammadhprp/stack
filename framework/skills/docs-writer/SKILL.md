@@ -200,7 +200,3 @@ formatted and that all links are functional.
 4.  **Format:** Run the project's documented formatting and documentation checks
     when authorized and available. Do not assume `npm run format` exists, install
     dependencies automatically, or claim an unrun check passed. Report blockers.
-
-## Source
-
-Adapted from [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli/blob/a713410aba5d594594e20d5c822e3aab8f822089/.gemini/skills/docs-writer/SKILL.md), Apache-2.0. Stack generalizes project-specific paths, preserves local documentation conventions, and keeps audit artifacts outside the target by default.

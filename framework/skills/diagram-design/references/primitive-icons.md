@@ -816,12 +816,3 @@ Plain text file.
 Source: Tabler Icons / `file-type-txt` (MIT)
 
 ---
-
-## License attribution
-
-- **Tabler Icons** — MIT — https://github.com/tabler/tabler-icons
-- **Simple Icons** — CC0 — https://github.com/simple-icons/simple-icons
-- **Devicon** — MIT — https://github.com/devicons/devicon
-- **log-z/logos** — MIT — https://github.com/log-z/logos
-
-All libraries' licenses permit redistribution, including in this repository's MIT-licensed source. Brand logos retain their respective trademarks; this set is for documentation and illustrative use only.

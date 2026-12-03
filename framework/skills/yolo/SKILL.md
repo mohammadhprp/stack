@@ -3,7 +3,6 @@ name: yolo
 description: "Explicit session mode for taking a coding task from intake to delivery with user approval between phases. Use /yolo, /yolo <task>, /yolo status, /yolo off, or 'stop yolo'."
 argument-hint: "[<task>|status|off]"
 disable-model-invocation: true
-license: MIT
 ---
 
 # YOLO
@@ -36,4 +35,4 @@ Read only the reference for the current phase, plus conditional references as ne
 
 All YOLO workflow artifacts (intake, plan, implementation notes, verification evidence, submission draft and receipt, and any scratch reports or captures) live in `~/.stack/yolo/<project-slug>/<task-slug>/`. Actual implementation, tests, and requested project docs stay in the target project. Follow [the artifact rules](references/artifacts.md) before writing anything. If the record directory cannot be written safely, report the blocker rather than falling back to the repository.
 
-See [examples](examples.md) for checkpoints and [upstream sources](references/upstream.md) for attribution.
+See [examples](examples.md) for checkpoints.

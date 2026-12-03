@@ -1,6 +1,5 @@
 ---
 name: before-and-after
-license: PolyForm-Shield-1.0.0
 description: Prepare before/after or preview evidence from screenshots and recordings for GitHub pull requests or GitLab merge requests. Use for visual comparisons, PR/MR screenshots, or media attachments. Capture belongs to agent-browser; publishing requires authorization.
 ---
 
@@ -183,11 +182,3 @@ Its arguments version with this skill and are not a public library API.
 Check `gh pr edit --help` for attachment support before publishing. A partial
 upload failure may still change the PR; re-read its body and reuse successful
 attachments before retrying. Do not duplicate uploads or overwrite unrelated prose.
-
-## Source
-
-Adapted from [vercel-labs/before-and-after](https://github.com/vercel-labs/before-and-after/tree/8306d34f459b6704e08e6adb5829fcddb0dc3557/skill). Stack adds installed-relative paths, output and publishing safety, GitLab support, and byte-preserving marked-block replacement.
-
-The upstream snapshot is distributed under `LICENSE` (PolyForm Shield 1.0.0),
-including a non-compete restriction. This component is not relicensed by Stack's
-MIT license; review those terms before redistribution or release.

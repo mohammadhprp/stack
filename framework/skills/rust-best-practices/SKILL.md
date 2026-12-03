@@ -12,9 +12,6 @@ For a Rust code review, read `references/review.md`; for a port to Rust, read
 `references/port.md`. Apply the writing guidance below to both workflows. Follow the
 user's scope and project conventions when they differ from these recommendations.
 
-Source: [BeautifulRust](https://github.com/morganlinton/BeautifulRust), commit
-`a9cdcfa94d1330c0d41c7f67764c5f7786fbb71d`; see `LICENSE`.
-
 Distilled from five Rust style and design guides, with a digest of each in `references/`.
 Where they disagree, this file says which to follow and why.
 

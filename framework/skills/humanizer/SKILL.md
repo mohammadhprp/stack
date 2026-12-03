@@ -5,7 +5,6 @@ description: |
   Use when editing or reviewing prose for AI tells: not-X-but-Y contrasts, one-line
   closers, staged openers, forced triads, dashes everywhere, inflated claims, sales
   language, stock AI words, bold labels, or filler.
-license: MIT
 metadata:
   version: "4.0.0"
 ---
@@ -503,8 +502,4 @@ Keep the details that carry the writer's voice unless they hurt the meaning:
 - A first-person choice the writer can explain.
 - A genuine aside, parenthetical, or self-correction: "(I keep wanting to say 'almost' here, but it really was certain.)"
 
-## Source
-
-The patterns come from Wikipedia's ["Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), maintained by WikiProject AI Cleanup, and from reviews of AI-generated text on Wikipedia and elsewhere. Most of these signals change with the model and the text type: El Attar, Dönmez, Maurer, and Falenska, "A Systematic Analysis of Linguistic Features in AI-Generated English Text Detection Across Domains and Models" ([arXiv:2606.04177](https://arxiv.org/abs/2606.04177), 2026), which covers 30 LLMs.
-
-Synced from [blader/humanizer 4.0.0](https://github.com/blader/humanizer/blob/a48c60c2a3f7a0f6ecc8f9b8d2b1ef71c7927155/SKILL.md), MIT. Stack retains its examples, installed-relative paths, and rule against introducing unsupported details.
+These signals vary with the model and the type of text.

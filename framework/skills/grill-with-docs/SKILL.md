@@ -15,7 +15,3 @@ Sharpen a plan or design in one session. Interview the user and build the projec
 5. When the interview is done, summarize the agreed design, identify the docs changed or say why none were needed, and ask the user to confirm the shared understanding. Do not implement the plan as part of this skill.
 
 See [examples](examples.md) for interview rounds and a documentation update.
-
-## Source
-
-Adapted from Matt Pocock's [grill-with-docs](https://github.com/mattpocock/skills/blob/9d775f407fb793553675fbe2c12749c89263825d/skills/engineering/grill-with-docs/SKILL.md), [grilling](https://github.com/mattpocock/skills/blob/9d775f407fb793553675fbe2c12749c89263825d/skills/productivity/grilling/SKILL.md), and [domain-modeling](https://github.com/mattpocock/skills/tree/9d775f407fb793553675fbe2c12749c89263825d/skills/engineering/domain-modeling). See [LICENSE](LICENSE).

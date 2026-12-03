@@ -46,5 +46,3 @@ Revisit the decision log and address worthwhile issues within scope. Report chan
   - `OrderController` and `SubmitOrderJob` duplicate total calculation and can diverge.
   - The controller dispatches a receipt before the order transaction finishes.
   - Verify both entry points, rollback behavior and the receipt dispatch with the project's test facilities.
-
-Adapted from [caldoai/skills](https://github.com/caldoai/skills/tree/f3cf47774975a7d9fca45730babf4ff7ad765ada/skills/untangle-codebase), MIT.

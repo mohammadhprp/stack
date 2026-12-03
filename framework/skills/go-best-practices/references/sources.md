@@ -1,19 +1,6 @@
 # Sources and judgment
 
-The skill is an independently written synthesis, researched 2026-10-31. Consult the
-current documentation for exact APIs and behavior for the project's Go version.
-
-## Requested sources
-
-- [golang-base-practices-skills](https://github.com/cexll/golang-base-practices-skills/tree/26426d2b6ab9cb21d5cf5973a57a4406503573ee)
-  covers error handling, concurrency, idioms, testing, services, databases and tooling.
-  Its mandatory Gin/Kratos, GORM/Goose, DDD layout and 99% coverage are project choices,
-  not universal requirements. Neither source repository displayed a root license; no
-  source files or examples from them are bundled here.
-- [practice-go](https://github.com/plutov/practice-go/tree/420c5bcce3067f90a5a906cc9896d408202800c4)
-  is a programming challenge collection, not an authoritative style guide. Its emphasis
-  on specifications, edge cases, tests, and comparable benchmarks informs the testing
-  workflow; exercise-specific optimizations are not universal rules.
+Consult the current documentation for exact APIs and behavior for the project's Go version.
 
 ## Primary Go references
 

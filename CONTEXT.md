@@ -94,9 +94,8 @@ phase ends at a user approval checkpoint, including a separate approval for
 the exact submission action. Its records live under
 `~/.stack/yolo/<project-slug>/<task-slug>/`; upstream workflows ship as references.
 
-The upstream refresh also pins sources in the `agent-browser`, `before-and-after`,
-`diagram-design`, `docs-writer`, `frontend-design`, `humanizer`,
-`sentry`, and `unslop` skills. Local additions
+`framework/skills/UPSTREAM.md` records source pins, licenses, and refresh decisions
+for bundled skills. Local additions
 and safety rules remain: host-native delegation uses discovered model IDs,
 diagram branding stays outside the installation, GitLab evidence is supported,
 and Sentry remains read-only by default. Humanizer is 4.0.0; Diagram Design is

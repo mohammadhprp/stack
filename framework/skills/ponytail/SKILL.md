@@ -12,7 +12,6 @@ description: >
   use for non-coding requests such as general knowledge, prose, translation,
   summaries, or recipes.
 argument-hint: "[lite|full|ultra|off]"
-license: MIT
 ---
 
 # Ponytail
@@ -34,8 +33,7 @@ reference when an alias is requested:
 
 Resolve every resource path relative to the directory containing this installed
 `SKILL.md`, never the source repository or a fixed harness directory. See
-`references/upstream.md` for the pinned source and Stack-specific adaptations,
-and `examples.md` for usage. This package installs no plugin, hooks, commands,
+`examples.md` for usage. This package installs no plugin, hooks, commands,
 prompt band, or automatic session activation.
 
 Additional local principles are references, not standalone skills or upstream

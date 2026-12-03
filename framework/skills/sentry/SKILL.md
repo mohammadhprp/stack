@@ -128,7 +128,3 @@ The existing `scripts/sentry_api.py` is retained for users who explicitly need
 the older API workflow. Resolve its path from this loaded `SKILL.md` directory,
 never `~/.agent-skills` or another fixed harness location. It is a read-only
 fallback, not the default CLI implementation; report which path was used.
-
-## Source
-
-Adapted from [openai/skills](https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/sentry/SKILL.md). Stack retains its token/PII safeguards and legacy fallback, verifies target context, and excludes AI service jobs from the read-only default.

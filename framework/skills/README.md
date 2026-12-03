@@ -4,7 +4,7 @@ A curated catalog of task-specific procedures for AI coding agents.
 
 This catalog is framework-agnostic: each skill defines when to activate, a step-by-step workflow, and the engineering judgment expected of the agent.
 
-See the [upstream review](UPSTREAM.md) for source repositories and refresh decisions.
+See [UPSTREAM.md](UPSTREAM.md) for source pins, licenses, and refresh decisions.
 
 ## Available Skills
 

@@ -51,7 +51,3 @@ Run `agent-browser skills list` to confirm which names your version supports. Ol
 ## Observability Dashboard
 
 The dashboard runs independently of browser sessions on port 4848 and can also be opened through a proxied or forwarded URL such as `https://dashboard.agent-browser.localhost`. Agents should stay on the dashboard origin: session tabs, status, and stream traffic are proxied internally, so session ports do not need to be exposed.
-
-## Source
-
-Synced from [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser/blob/25b5d76f2843bce7be6c59a56d3461b162ad4ac9/skills/agent-browser/SKILL.md).

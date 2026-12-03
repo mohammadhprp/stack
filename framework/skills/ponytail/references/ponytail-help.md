@@ -24,5 +24,5 @@ the operation in plain language. One-shot operations do not change mode.
 Stack installs no upstream plugin or hooks, so automatic session activation,
 prompt bands, environment/config-file defaults, and plugin auto-updates are not
 provided. Update through Stack, then reinstall the skill into the target project.
-See `ponytail-mode.md` beside this file for mode behavior and `upstream.md` for
-the source version. Full upstream documentation: https://github.com/DietrichGebert/ponytail
+See `ponytail-mode.md` beside this file for mode behavior. Full upstream
+documentation: https://github.com/DietrichGebert/ponytail

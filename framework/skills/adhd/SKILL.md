@@ -2,7 +2,6 @@
 name: adhd
 description: 'Shape output for a reader with ADHD: lead with the next action, number multi-step work, restate state across turns, suppress tangents, give specific time estimates, make wins visible. Invoke with /adhd; stays on until "stop adhd mode".'
 disable-model-invocation: true
-license: MIT
 ---
 
 # adhd
@@ -137,7 +136,3 @@ Before sending, delete:
 Then verify: if the reader reads only the first line and the last line, do they know (a) what to do next, and (b) what just happened?
 
 If yes, send.
-
-## Source
-
-Adapted from [i-have-adhd](https://github.com/ayghri/i-have-adhd/blob/1ecea1993b7fce257ffbd686c070948b5e07eda6/skills/i-have-adhd/SKILL.md) by Ayoub Ghriss, MIT License. Stack keeps the `/adhd` name and shows all relevant items when completeness matters.

@@ -1,7 +1,6 @@
 ---
 name: diagram-design
 description: Create branded architecture, architecture delta, IT current-state, flowchart, sequence, state machine, ER/data model, steps, timeline, Git graph, swimlane, quadrant, radar/spider, polar chart (polar/radial lollipop), loop/flywheel, nested, tree, org chart, layer stack, exploded axonometric, axonometric plan, Venn, pyramid/funnel, treemap and marimekko, unit grid, heatmap, bar and dumbbell, waterfall, line (slopegraph, ridgeline, streamgraph, bump), Gantt and scatter charts (bubble, beeswarm, box plot), high-level, process, medallion, data flow, DP integration, DP security matrix, Sankey, fishbone, Wardley map, kanban, user journey, service blueprint, deployment, dependency graph (arc diagram), UML class, story map, database schema, SBGN, requirement traceability, event modeling, or schedule network diagrams as HTML/SVG/PNG/PDF, with .drawio, Mermaid, .excalidraw, and PlantUML import, plus lifecycle phase maps, block decomposition trees, and onboarding guidance.
-license: MIT
 metadata:
   version: "2.6.181"
 ---
@@ -415,7 +414,3 @@ Every diagram is an accessible figure by default (long form: [primitives-core.md
 When the user asks to export, load [`references/export.md`](references/export.md) and use the packaged helper for the requested format: `scripts/export_svg.py`, `scripts/export_png.py`, or `scripts/export_pdf.py`. Each delivers the diagram only by default; PDF's `--full-page` can include the editorial wrapper. Export is **manual** — never produce export files unprompted. The scratch preview from the render-and-look step (§10) stays in a temporary folder.
 
 For an imported diagram, pixel dimensions come from the `viewBox` × scale factor, so its size decision belongs to §11, not to export. For any diagram that needs an exact frame (an OG card or a slide image), see [`export.md` § Sizing the export](references/export.md).
-
-## Source
-
-Synced from [cathrynlavery/diagram-design 2.6.181](https://github.com/cathrynlavery/diagram-design/tree/795eec47fd376e5dda0b9e056a49520060cd2f13/skills/diagram-design), MIT. Stack keeps project branding outside the installation and distinguishes packaged tools from upstream repository checks.

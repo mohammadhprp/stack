@@ -1,16 +1,11 @@
 ---
 name: laravel-best-practices
 description: "Use when writing, reviewing, testing, or refactoring Laravel applications: controllers, Eloquent, migrations, validation, policies, security, jobs, caching, routes, scheduling, and architecture. Also covers Laravel Boost, Pest and PHPUnit, broadcasting and Echo, Octane, Scramble OpenAPI, Pulse, Scout, Passport, Pennant, and Spatie packages for permissions, media, backups, and activity logging."
-license: MIT
-metadata:
-  author: laravel
 ---
 
 # Laravel Best Practices
 
 Best practices for Laravel, organized as an index of reference files. Each reference file teaches what to do and why.
-
-This is a single installable skill. Its [source map](references/sources.md) identifies the Laravel Boost and package-maintained guidance adapted into standalone references.
 
 ## Consistency First
 

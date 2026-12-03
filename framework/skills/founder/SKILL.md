@@ -1,14 +1,11 @@
 ---
 name: founder
 description: "Use this skill when a founder or business owner needs business strategy and next moves, go-to-market or launch planning (including a Product Hunt product launch), product/market or competitor intelligence, a PRD, pricing strategy, an SOP, marketing ideas, conversion-rate optimization (CRO), brand, ad, or email copy, cold outreach or email sequences, LinkedIn or X (Twitter) posts, viral hooks, or a lead-magnet give-away post. Plain-language triggers: grow my business, what should I do next, growth plan, launch plan, market entry, competitor analysis, product requirements document, tier structure and price points, process documentation, campaign ideas, landing-page audit, ads, sales emails, LinkedIn post, tweet, hook, and giveaway post."
-license: MIT
 ---
 
 # Founder
 
 A consolidated skill for founder and business work. Every concern is covered by one reference file, and this file routes you to the right one. Each reference is a self-contained procedure: read it, follow its workflow, then run its own quality checklist.
-
-Adapted from [Ognjen Gatalo's founder-skills](https://github.com/ognjengt/founder-skills/tree/a45931cad934dc6243a68f905485467935a4ad9a/skills). See [LICENSE](LICENSE).
 
 ## How to Apply
 

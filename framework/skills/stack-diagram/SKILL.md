@@ -1,14 +1,11 @@
 ---
 name: stack-diagram
 description: "Create cloud-architecture-style diagrams of tech stacks, system architectures, infra layouts, and service topologies — with real brand logos, grouped containers, and clean orthogonal arrows — delivered as self-contained HTML, a PNG image, a React/TSX component, or a live artifact. Use this skill whenever the user asks for an architecture / system / stack / infra diagram, a tech-stack overview, a service topology, a cloud-vendor-style diagram, or wants tech logos arranged into a picture of how their services connect — in any language, even if they don't name an output format, and even if the tools involved aren't cloud services."
-license: MIT (see LICENSE); bundled fonts are SIL OFL 1.1
 compatibility: Python 3.9+ and network access to fetch logos; PNG output also needs Playwright with Chromium
 ---
 
 # stack-diagram
 
-Source: [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram/tree/1b375941783ff0b1503b91afa079cdf59a966523/skills/stack-diagram).
-Stack does not bundle the upstream public gallery upload and deletion helper.
 Resolve `scripts/`, `assets/`, and `references/` relative to this installed skill directory,
 not the user's working directory. Run helpers with their absolute paths.
 

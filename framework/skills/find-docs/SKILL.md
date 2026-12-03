@@ -164,7 +164,3 @@ Do not silently fall back to training data — always tell the user why Context7
 - Use descriptive queries, not single words — `"React useEffect cleanup function"` not `"hooks"`
 - One topic per query — split `"routing and auth and caching"` into a separate `docs` command per concept, unless the question is about how they interact
 - Do not include sensitive information (API keys, passwords, credentials) in queries
-
-## Source
-
-Adapted from [Context7's find-docs](https://github.com/upstash/context7/blob/dd443f807fb8d4d54ed05ffde176b21c159530ae/skills/find-docs/SKILL.md).

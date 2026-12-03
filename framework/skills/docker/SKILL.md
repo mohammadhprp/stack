@@ -1,7 +1,6 @@
 ---
 name: docker
 description: "Use this skill for any Docker work — writing, reviewing, or optimizing Dockerfiles (multi-stage builds, layer caching, BuildKit secrets, non-root users, image size), Dockerizing or scaffolding a project for the first time (.dockerignore, Dockerfile, compose.yaml), and wiring or debugging Docker Compose services (health checks, dependency ordering, volumes, networks, development overrides). Use it before any destructive Docker command — docker rm, docker system prune, docker image prune, docker volume rm, sbx rm and the like — even when the user just says 'clean up', 'wipe everything', 'start fresh', or 'force remove'. It also covers Docker Agent (cagent): agent.yaml configuration of agents, models/providers, toolsets and sub_agents; running agents with docker agent run (--safety, --sandbox, aliases, worktrees); and serving, sharing, or evaluating them (serve, share, eval). And it covers standalone Docker Sandboxes (sbx): the sandbox lifecycle, declarative sbxenv.yaml environments, spec.yaml kits, network policy, and credentials."
-license: Apache-2.0
 ---
 
 # Docker
@@ -115,7 +114,3 @@ Manual verification runbooks and checklists, one per reference:
 - [`checks/sandboxes-env.md`](checks/sandboxes-env.md)
 - [`checks/sandboxes-kits.md`](checks/sandboxes-kits.md)
 - [`checks/sandboxes-network-credentials.md`](checks/sandboxes-network-credentials.md)
-
-## Source
-
-Adapted from [Docker's skill catalog](https://github.com/docker/skills/tree/caeee2024f7527d890a29dd1732b62a112f56d0e/skills), Apache-2.0. Stack groups the workflows under one skill and retains v2 references for existing projects.

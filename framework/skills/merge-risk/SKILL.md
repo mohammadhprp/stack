@@ -1,11 +1,6 @@
 ---
 name: "merge-risk"
 description: "Use when assessing the risk of merging a PR"
-metadata:
-  credits:
-    skill: pr
-    author: Matt Pocock
-    url: "https://github.com/mattpocock/skills/blob/e484a8095543718ced436b9b49a8160ed4554000/skills/engineering/pr/SKILL.md"
 ---
 Output format:
 
