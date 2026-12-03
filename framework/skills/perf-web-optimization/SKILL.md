@@ -43,6 +43,9 @@ Always set `width` and `height` to prevent CLS.
   media="print"
   onload="this.media='all'"
 />
+<noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter&display=swap" />
+</noscript>
 ```
 
 ### 3. Third-party Scripts (common INP killer)
@@ -50,11 +53,15 @@ Always set `width` and `height` to prevent CLS.
 ```html
 <!-- Defer to user interaction -->
 <script>
+  const events = ['scroll', 'click', 'touchstart'];
+  let timer;
   function loadThirdParty() {
-    // Load analytics, chat widgets, etc.
+    clearTimeout(timer);
+    events.forEach((event) => removeEventListener(event, loadThirdParty));
+    // Load nonessential scripts here after any required consent.
   }
-  ;['scroll', 'click', 'touchstart'].forEach((e) => addEventListener(e, loadThirdParty, { once: true, passive: true }))
-  setTimeout(loadThirdParty, 5000)
+  events.forEach((event) => addEventListener(event, loadThirdParty, { passive: true }));
+  timer = setTimeout(loadThirdParty, 5000);
 </script>
 ```
 
@@ -67,6 +74,7 @@ Inline critical CSS in `<head>`, defer the rest:
   /* critical styles */
 </style>
 <link rel="preload" href="/styles.css" as="style" onload="this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="/styles.css" /></noscript>
 ```
 
 ## Bundle Analysis
