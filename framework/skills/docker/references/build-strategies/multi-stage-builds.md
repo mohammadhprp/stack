@@ -102,7 +102,7 @@ ENTRYPOINT ["node", "dist/index.js"]
 Invoke with the registry credential mounted only during `npm ci`:
 
 ```sh
-docker buildx build --secret id=npmrc,src=$HOME/.npmrc .
+docker buildx build --secret id=npmrc,src="/path/to/.npmrc" .
 ```
 
 Key points:
@@ -148,7 +148,7 @@ Key points:
 - Set `PATH` to use the venv in both stages.
 - Use `--no-compile` during pip install to skip `.pyc` generation (Python will compile at first import).
 - For Poetry or PDM projects, export to `requirements.txt` first or use the tool's built-in export.
-- For private package indexes, pass `pip.conf` via `--mount=type=secret,id=pip-conf,target=/etc/pip.conf` instead of `COPY pip.conf` (which would leak into a layer). Invoke with `docker buildx build --secret id=pip-conf,src=$HOME/.config/pip/pip.conf .` (XDG path, pip ≥ 19.1) or the legacy `$HOME/.pip/pip.conf`.
+- For private package indexes, pass `pip.conf` via `--mount=type=secret,id=pip-conf,target=/etc/pip.conf` instead of `COPY pip.conf` (which would leak into a layer). Invoke with `docker buildx build --secret id=pip-conf,src="/path/to/pip.conf" .`. The user's config may live at `~/.config/pip/pip.conf` or the legacy `~/.pip/pip.conf`.
 
 ## Java
 
@@ -186,7 +186,7 @@ Key points:
 - Cache the `.m2` or `.gradle` directory with a cache mount.
 - Use a JRE image (not JDK) for the runtime stage.
 - For GraalVM native images, the runtime stage can use `scratch` or distroless, similar to Go.
-- For private Maven repositories, pass `~/.m2/settings.xml` via `--mount=type=secret,id=maven-settings,target=/root/.m2/settings.xml` instead of `COPY settings.xml`. Invoke with `docker buildx build --secret id=maven-settings,src=$HOME/.m2/settings.xml .`.
+- For private Maven repositories, pass `settings.xml` via `--mount=type=secret,id=maven-settings,target=/root/.m2/settings.xml` instead of `COPY settings.xml`. Invoke with `docker buildx build --secret id=maven-settings,src="/path/to/settings.xml" .`.
 
 ## When to add more stages
 

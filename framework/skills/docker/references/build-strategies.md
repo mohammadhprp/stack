@@ -76,7 +76,7 @@ Never bake credentials into the image. Use BuildKit secrets and SSH mounts so cr
    eval "$(ssh-agent -s)" && ssh-add ~/.ssh/id_ed25519
 
    docker buildx build \
-       --secret id=npmrc,src=$HOME/.npmrc \
+       --secret id=npmrc,src="/path/to/.npmrc" \
        --ssh default \
        .
    ```

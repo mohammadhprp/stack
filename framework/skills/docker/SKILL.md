@@ -99,6 +99,9 @@ inspect the current directory. Use `--help` for usage and exit-status details:
 - `bash "$SKILL_DIR/scripts/build-strategies/verify-build.sh" [--help] [IMAGE_NAME]` — builds the image and reports its size and configured user.
 - `bash "$SKILL_DIR/scripts/compose-patterns/verify-compose.sh" [--help]` — validates `compose.yaml` with `docker compose config --quiet`.
 
+If a helper is missing, use the matching manual checks below. Keep Compose
+validation quiet so interpolated credentials are not printed.
+
 ## Checks
 
 Manual verification runbooks and checklists, one per reference:

@@ -107,9 +107,11 @@ Do not use this skill when:
   secret; the proxy substitutes the real value on requests to the domains
   the matching kit/binding declares.
   ```bash
-  sbx secret set github                       # interactive
-  printf '%s' "$ANTHROPIC_API_KEY" | sbx secret set anthropic
+  sbx secret set github                       # interactive prompt
+  sbx secret set anthropic                    # interactive prompt
   ```
+  Have the user enter the value directly. Never retrieve it from their
+  environment, files, or another tool's credential store on their behalf.
   **Storing a secret does not grant network access.** Egress is governed
   separately by `sbx policy`; check the target domain in the intended scope
   before debugging authentication:
@@ -133,7 +135,7 @@ Do not use this skill when:
   resolution/cache policy (default `55m`, or `on-demand`).
   ```bash
   sbx secret set anthropic --ref 'op://Private/Anthropic/api-key'
-  sbx secret set github --command 'gh auth token'
+  sbx secret set github --command '/absolute/path/to/YOUR_TOKEN_HELPER'
   ```
   **`--command` and `--ref` are resolved on the host, with your own
   privileges, and treated as trusted execution** — never point `--command`
@@ -156,6 +158,7 @@ Do not use this skill when:
   `OPENAI_API_KEY`, `GH_TOKEN`) into the global store, prompting per entry
   unless `--all`/`--force`. A service with an OAuth token already configured
   is skipped — OAuth takes precedence at runtime over an imported API key.
+  Leave this command to the user because it reads the host environment.
 
 ### Registry credentials: host-pulls-only by default, two distinct injection scopes
 
@@ -163,9 +166,11 @@ Do not use this skill when:
   `--username`) stores **pull** credentials for a container registry, used
   to pull private template images and kit artifacts. **Unlike service
   secrets, registry credentials are host-only by default: they authenticate
-  pulls on the host and are never injected into any sandbox.**
+  pulls on the host and are never injected into any sandbox.** Have the user
+  supply the credential through stdin; keep real values out of the command
+  line and shell history.
   ```bash
-  gh auth token | sbx secret set --registry ghcr.io --password-stdin
+  sbx secret set --registry ghcr.io --password-stdin
   ```
 - **`--all-sandboxes` and `--sandbox` widen this differently — do not
   confuse them:**
@@ -176,8 +181,8 @@ Do not use this skill when:
     only**.
   - Neither flag: host-pulls-only, injected nowhere.
   ```bash
-  gh auth token | sbx secret set --all-sandboxes --registry ghcr.io --password-stdin
-  gh auth token | sbx secret set --sandbox my-sandbox --registry ghcr.io --password-stdin
+  sbx secret set --all-sandboxes --registry ghcr.io --password-stdin
+  sbx secret set --sandbox my-sandbox --registry ghcr.io --password-stdin
   ```
 - For a registry whose Bearer auth endpoint lives on a different hostname
   than the registry itself, pass `--registry-auth-endpoint` naming the exact
