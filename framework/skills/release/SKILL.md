@@ -28,4 +28,4 @@ For preparation-only requests, produce the version and changelog plan and stop b
    - Update project version metadata such as `package.json` and `package-lock.json` when present.
    - Stage only the changed release files, inspect the staged diff, and commit with `chore: release vX.Y.Z`. Do not include unrelated pre-staged changes; resolve that scope before committing.
    - Run `git tag -a vX.Y.Z -m "vX.Y.Z"`.
-6. **Verify** - Run `git log --oneline -n 3` and `git tag --list --sort=-v:refname -n5` to confirm the release tag and commit are in place.
+6. **Verify** - Compare `git rev-parse "vX.Y.Z^{commit}"` with `git rev-parse HEAD`. Report the release tag and the commit it points to.

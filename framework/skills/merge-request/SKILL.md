@@ -22,7 +22,7 @@ Create or update a merge request for the current branch. A request to prepare an
    - List commits on the branch that are not on the resolved target: `git log "${TARGET_REF}..HEAD" --oneline`.
    - Read `git diff "${TARGET_REF}...HEAD"` to verify what the commits actually change. Do not include uncommitted changes in a summary of the published branch.
    - Read each commit message and convert it to a bullet list summarizing user-facing changes.
-   - Merge/squash related commits (for example, multiple commits for the same change).
+   - Group related commits into one summary bullet while preserving Git history.
    - Keep the summary concise, with one bullet per logical change.
 
 4. **Fill template**

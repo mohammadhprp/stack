@@ -35,19 +35,19 @@ Prefer this over reading the whole file. The script prints only nearby context, 
 - Otherwise edit the file directly and remove the conflict markers.
 - Read more of the file only if the compact output is not enough to decide the correct merge.
 
-4. Re-check unresolved files.
+4. Validate and stage the resolved paths.
+
+- Inspect the resolution for leftover conflict markers and run targeted checks.
+- Stage only resolved paths with `git add -- <path>`. For an intended deletion, stage the absent path the same way after verifying it should be removed.
+
+5. Confirm the index is resolved.
 
 ```bash
-python3 "$SKILL_DIR"/scripts/extract_conflict_context.py
 git diff --name-only --diff-filter=U
+git diff --cached --check
 ```
 
-5. Validate the resolution.
-
-- Ensure no unmerged paths remain.
-- Ensure no `<<<<<<<`, `=======`, or `>>>>>>>` markers remain in the resolved files.
-- Run targeted tests, builds, or linters for the touched area.
-- Stage the resolved files.
+Continue the enclosing Git operation only when the user requested it.
 
 ## Commands
 

@@ -22,7 +22,7 @@ current repository and ask when the target is ambiguous.
 
 - Run `git status --short` and inspect staged and unstaged changes with
   `git diff`, `git diff --cached`, and the relevant branch comparison when
-  needed.
+  needed. Inspect relevant untracked text files when reviewing the working tree.
 - Review the working tree as it exists; do not checkout, reset, stash, or amend
   user changes.
 
@@ -54,8 +54,8 @@ current repository and ask when the target is ambiguous.
    compatibility, security, and meaningful performance risks.
 4. Check maintainability, comments, and tests against the consuming
    repository's conventions. Treat changed comments and tests as review items.
-5. Include only actionable findings. Put concerns about untouched code in the
-   top-level body rather than attaching them to changed lines.
+5. Include only actionable findings. Check surrounding code at the reviewed
+   revision. Put concerns about untouched code in the top-level body.
 6. Classify findings as critical, important, suggestions, or nits. Do not block
    for speculative improvements or cosmetic preferences.
 
