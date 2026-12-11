@@ -93,6 +93,9 @@ The `yolo` skill is an explicit on/off session mode for coding tasks. Every
 phase ends at a user approval checkpoint, including a separate approval for
 the exact submission action. Its records live under
 `~/.stack/yolo/<project-slug>/<task-slug>/`; upstream workflows ship as references.
+When installed, `code-review`, `ship`, and `steward` support verification,
+approved publication, and requested status checks or watches. Each workflow
+uses the consuming repository's rules and available tools.
 
 `framework/skills/UPSTREAM.md` records source pins, licenses, and refresh decisions
 for bundled skills. Local additions

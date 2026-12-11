@@ -2,6 +2,10 @@
 
 Identify the exact diff being reviewed, including relevant uncommitted changes. Separate YOLO's changes from unrelated user work. Review on two axes: **task fit** (missing, incorrect, or extra behavior) and **repo standards** (conventions, correctness, and regression risk). Trace beyond the edited files where the change depends on callers, data contracts, or configuration. For material risk, find a test or real usage path that checks the critical assumption, not just a plausible explanation.
 
+When available, load `code-review` and apply it read-only to the task's diff,
+including relevant untracked files. Use the findings at the verification
+checkpoint. Otherwise use the review steps above.
+
 For each claim, identify the command or observation that proves it. Run the relevant checks on the final tree, read their output and exit status, and distinguish failed, skipped, and unavailable checks. Run the repository's required checks and exercise the real user-facing path where applicable. Earlier results do not prove a later diff. Do not use a green suite as a substitute for acceptance review.
 
 | Criterion | Verdict | Evidence |

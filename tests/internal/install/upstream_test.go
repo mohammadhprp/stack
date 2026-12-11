@@ -16,11 +16,11 @@ func TestUpdatedSkillsInstallWithPortableResources(t *testing.T) {
 	cat := loadCatalog(t)
 	var skills []models.Skill
 	for _, id := range []string{
-		"adhd", "agent-browser", "before-and-after", "diagram-design", "docker", "docs-writer",
+		"adhd", "agent-browser", "before-and-after", "code-review", "diagram-design", "docker", "docs-writer",
 		"find-docs", "find-skills", "founder", "frontend-design", "grill-with-docs", "humanizer",
 		"laravel-best-practices", "merge-risk", "perf-web-optimization", "ponytail",
-		"resolve-merge-conflicts", "sentry", "show-me", "skill-creator",
-		"stack-diagram", "tdd", "unslop", "yolo",
+		"resolve-merge-conflicts", "sentry", "show-me", "ship", "skill-creator",
+		"stack-diagram", "steward", "tdd", "unslop", "yolo",
 	} {
 		skill, ok := cat.Skill(id)
 		if !ok {
