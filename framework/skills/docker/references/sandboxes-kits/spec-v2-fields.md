@@ -112,7 +112,7 @@ ports:
     name: web           # informational only
 ```
 Host ports are always ephemeral on `127.0.0.1`; a kit cannot pin one — users
-pin with `sbx ports --publish`.
+pin with `sbx port publish` on current releases.
 
 ## `credentials`
 

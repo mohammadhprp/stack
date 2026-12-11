@@ -215,7 +215,7 @@ Do not use this skill when:
   sandbox's fixed (static) MCP set at create time; registrations are
   host-global and **left in place** by `sbx env rm`.
 - `ports:` pins explicit host-port bindings for container ports the
-  sandbox exposes — the equivalent of `sbx ports --publish` — and is torn
+  sandbox exposes — the equivalent of `sbx port publish` — and is torn
   down automatically when `sbx env rm` deletes the sandbox.
 - `sandboxOptions:` (beyond `writableEnvFiles`, below) maps onto the
   remaining `sbx create` flags: `template`, `memory`, `cpus`,

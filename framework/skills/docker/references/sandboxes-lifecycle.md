@@ -44,16 +44,16 @@ Do not use this skill when:
 
 - Use `sbx run AGENT [PATH...]` to create-if-needed **and** attach in one
   step. Use `sbx create AGENT [PATH...]` to create without attaching, then
-  `sbx run --name SANDBOX` to attach later. Pass `--detached`/`-d` to `sbx run`
+  `sbx run --name SANDBOX` to attach later. Pass `--detach`/`-d` to `sbx run`
   to print the sandbox ID and exit without an interactive session.
   ```bash
   sbx run shell                  # create (if needed) and attach, cwd mounted
   sbx create shell .             # create only, cwd mounted, do not attach
   sbx run --name my-sandbox       # reattach later
   ```
-- `AGENT` is a built-in name (`claude`, `codex`, `cursor`, `devin`,
-  `docker-agent`, `gemini`, `opencode`, `shell`) or a sandbox kit reference
-  (local directory, ZIP, git, or OCI). A relative local kit reference MUST be
+- `AGENT` is a built-in name (`claude`, `codex`, `copilot`, `cursor`, `devin`,
+  `docker-agent`, `droid`, `kiro`, `opencode`, `shell`) or a sandbox kit
+  reference (local directory, ZIP, git, or OCI). A relative local kit reference MUST be
   an explicit path (`./my-kit`, a parent-relative `.zip` path) — a bare `my-kit` is read as
   an agent/sandbox name, never a directory beside the cwd.
 - **Omitting the path is not the same for every subcommand.** `sbx run claude`
@@ -146,8 +146,9 @@ Do not use this skill when:
 - `sbx stop SANDBOX [SANDBOX...]` stops without removing; state is retained
   and the sandbox restarts with `sbx run --name`.
 - `sbx rm [SANDBOX...] [--all] [--force]` removes sandboxes, their
-  containers, Git worktrees, state, and sandbox-scoped secrets. **This
-  cannot be undone**, and for a clone-mode sandbox it discards every
+  containers, any Git remote added to the host repository for them, their
+  state, and sandbox-scoped secrets. **This cannot be undone**, and for a
+  clone-mode sandbox it discards every
   unfetched commit (see above). Only use `--force` when you have already
   reviewed what will be destroyed and consented — for scripted teardown of
   resources this session itself created and uniquely named, not as a
@@ -159,15 +160,10 @@ Do not use this skill when:
   commits are gone. Always preview with `--dry-run` first and read the
   clone-commit warning it prints before removing for real; do not pass
   `--force` as a default.
-  - **Current source flag is `--filter until=VALUE`**, not `since=`. `VALUE`
+  - **Use `--filter until=VALUE`**, not the removed `since=` spelling. `VALUE`
     may be an RFC 3339 timestamp, a Unix timestamp, or a Go duration
     relative to now (e.g. `until=168h` keeps anything stopped within the
-    last week — i.e. prunes what stopped *before* that point). **This is a
-    source-only behavior at the pinned commit that differs from some
-    installed builds**: an older installed `sbx` may still advertise
-    `--filter since=DURATION` as a legacy alias; prefer `until=` and treat
-    `since=` as legacy-only if your installed `--help` output does not show
-    `until=`.
+    last week — i.e. prunes what stopped *before* that point).
   ```bash
   sbx prune --dry-run --filter until=168h
   # after reviewing the dry-run output and any clone-commit warnings:
@@ -183,15 +179,23 @@ Do not use this skill when:
   sbx cp my-sandbox:/home/agent/output.log ./
   ```
 - `sbx exec [flags] SANDBOX COMMAND [ARG...]` runs a command in a sandbox
-  (starting it first if stopped); flags mirror `docker exec` (`-it`, `-d`,
-  `-u`, `-w`, `-e`, `--env-file`, `--privileged`).
+  (starting it first if stopped). Use `-i`, `-t`, `-u`, `-w`, `-e`, or
+  `--env-file`; exec sessions cannot detach, and `--privileged` is not an
+  `sbx exec` flag.
   ```bash
   sbx exec -it my-sandbox bash
   sbx exec -u root my-sandbox apt-get update
   ```
-- `sbx ports SANDBOX [--publish SPEC] [--unpublish SPEC]` manages published
-  ports after creation; `-p/--publish` on `sbx create`/`sbx run` only takes
-  effect when the sandbox is created, not on reattach.
+- Use `sbx port publish SANDBOX SPEC...` and `sbx port unpublish SANDBOX
+  SPEC...` to manage bindings after creation; `sbx port ls SANDBOX` lists
+  them. `-p/--publish` on `sbx create`/`sbx run` only takes effect when the
+  sandbox is created, not on reattach. The older `sbx ports` command is
+  deprecated; use the `sbx port` subcommands.
+  ```bash
+  sbx port publish my-sandbox 127.0.0.1:18080:8080/tcp4
+  sbx port ls my-sandbox
+  sbx port unpublish my-sandbox 127.0.0.1:18080:8080/tcp4
+  ```
 
 ### Sizing and naming
 

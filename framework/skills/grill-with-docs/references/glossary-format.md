@@ -18,7 +18,7 @@ _Avoid_: Client, buyer, account
 
 Pick one canonical term per concept and list rejected synonyms under `_Avoid_` when useful. Define what the thing *is* in one or two sentences. Bold any glossary term mentioned inside another definition, and let the sentence explain the relationship. Include project-specific vocabulary, not general programming concepts. Group related terms under subheadings only when that makes the glossary easier to scan.
 
-Most repositories use one root `GLOSSARY.md`. In a multi-context repository, the root `GLOSSARY-MAP.md` points to each context's glossary and can explain their relationships, for example:
+Most repositories have one [bounded context](https://martinfowler.com/bliki/BoundedContext.html) and use one root `GLOSSARY.md`. In a multi-context repository, the root `GLOSSARY-MAP.md` points to each context's glossary and can explain their relationships, for example:
 
 ```markdown
 # Glossary Map

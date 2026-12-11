@@ -20,7 +20,7 @@ A single-page index of destructive or irreversible Docker commands documented ac
 | `docker compose down -v` / `docker compose down --volumes` | Named volumes and their data (e.g. database state) | [`compose-patterns.md`](../compose-patterns.md) |
 | `docker volume rm` / `docker volume prune` (a Compose project's volumes) | Volume data, directly | [`compose-patterns.md`](../compose-patterns.md) |
 | `docker compose rm -v` | Anonymous volumes attached to removed containers | [`compose-patterns.md`](../compose-patterns.md) |
-| `sbx rm` / `sbx prune` | Sandbox containers, Git worktrees, state, and sandbox-scoped secrets; for a clone-mode sandbox, any unfetched commits too | [`sandboxes-lifecycle.md`](../sandboxes-lifecycle.md) |
+| `sbx rm` / `sbx prune` | Sandbox containers, the Git remote added to the host repository, state, and sandbox-scoped secrets; for a clone-mode sandbox, any unfetched commits too | [`sandboxes-lifecycle.md`](../sandboxes-lifecycle.md) |
 | Docker Desktop destructive commands | Pending — see PR #14, not yet merged. Do not assume content until it ships. | *pending* |
 
 ## Notes

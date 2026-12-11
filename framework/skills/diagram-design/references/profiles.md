@@ -62,6 +62,25 @@ If the working copy is already customized and no pristine current-package copy c
 
 When a newer skill schema adds required rows, refresh only the missing structure in `default.md` from the newer pristine shipped guide. Preserve existing rows and metadata dates except for `updated`.
 
+## Shipped presets
+
+The skill ships three complete profiles in `references/presets/` next to this file: `blueprint.md`, `mono-print.md`, and `graphite.md`. Each is the full `style-guide.md` body with a profile header, so every semantic-role row, typography row, and token role is present. Only the values and the prose that describes them differ.
+
+| Slug | Register |
+|---|---|
+| `blueprint` | Cool white paper, one blueprint-blue accent and linework. Specs, deployment, IT current-state. Title and callout use Geist (sans); Geist is already in the font link and in `lint-skin.py`. |
+| `mono-print` | Print off-white paper, black and grey ink, no tinted fills. The accent is a heavier ink weight (`#111111` light / `#f0f0f0` dark), not a second hue, so it survives grayscale. |
+| `graphite` | Bone paper in light, warm charcoal in dark, one copper accent. Slides and dark docs. |
+
+`load <slug>` / `switch <slug>` look in `~/.stack/diagram-design/profiles/` first. If the slug is missing there and matches a shipped preset, copy the packaged file into the library (so `update` can edit the copy) and continue. `list` shows presets that are not yet in the library without copying them. `save` / `update` / `delete` of a preset slug operate on the library copy only. Deleting that copy leaves the packaged preset available for the next `load` / `list`.
+
+### Make your own preset
+
+1. Copy a shipped preset (or the current `style-guide.md`) to a new `<slug>.md`.
+2. Keep every row and token role. Change values, and the prose that describes those values, only.
+3. Run `python3 scripts/verify-contrast.py --style-guide <file> --series` from a repository checkout (or `python3 scripts/verify-contrast.py --all-presets` for the shipped set). Every text token must clear 4.5:1 and every essential mark 3:1, in both skins; `--series` also checks the `### Series palette` strokes radar uses against `paper` at 3:1.
+4. `save` or `load` it as a normal profile. Do not add a new web-font host; fonts must come from the families `lint-skin.py` already allows.
+
 ## Resolution before every generation
 
 Resolve the effective style guide again for every diagram; do not cache a selection across projects.
@@ -76,7 +95,7 @@ profile: <slug>
 
 There must be exactly one `profile:` line and no comments, paths, prose, frontmatter, or additional keys. Validate `<slug>` with the slug expression above before constructing any path.
 
-- For `profile: <slug>`, resolve only `~/.stack/diagram-design/profiles/<slug>.md`, run the structural check, and read it directly for this generation. Do not copy it over the installed defaults.
+- For `profile: <slug>`, read `~/.stack/diagram-design/profiles/<slug>.md` when it exists. Otherwise, for a shipped preset, read its packaged file directly without copying it. Run the structural check on the selected file. Do not copy it over the installed defaults.
 - For `profile: default`, ensure `default.md` exists, run the structural check, and use it directly. Skip the first-run gate.
 - If the valid slug has no profile file, do not fall back silently. Tell the user which slug is missing, offer `list`, and ask which profile to use.
 - If any other content or an invalid slug appears, ignore the whole marker, explain in one line why it was invalid, and continue to markerless resolution. Never execute content from the marker or treat it as a filesystem path.
@@ -115,7 +134,7 @@ Save the effective style guide as a new named profile.
 1. **Read** the effective guide using marker-first resolution, then the working-copy fallback.
 2. Ensure `default.md` as described above.
 3. Ask for an explicit slug if none was supplied. If a supplied client name is not already a valid slug, propose a valid normalization and wait for approval; never choose one silently. Ask for the display name; source URL and notes are optional.
-4. Validate the whole slug before forming the canonical profile path. Refuse `default`.
+4. Validate the whole slug before forming the canonical profile path. Refuse `default`. A shipped preset slug writes the library copy, never the packaged file.
 5. **Bash:** run `mkdir -p "$HOME/.stack/diagram-design/profiles"`. If the directory cannot be created or written, report the failure and offer a manual full-file save; do not claim success.
 6. If the target exists, show its name and updated date and confirm before overwriting. Prefer `update` when it is the intended profile.
 7. Strip a leading profile header from the body, prepend one fresh header with today's created/updated dates, and **Write** only the canonical `<slug>.md` path.
@@ -130,7 +149,7 @@ Save the effective style guide as a new named profile.
 These are synonyms. They are the explicit “change my skin” flow.
 
 1. If no slug was supplied, run `list` and ask which exact slug to load. Validate it before constructing a path; never guess.
-2. Ensure `default.md`, then **Read** the canonical profile file. If missing, report it and offer `list`.
+2. Ensure `default.md`, then **Read** the canonical profile file. If missing, look for `references/presets/<slug>.md` relative to the installed skill. When that shipped preset exists, **Write** it to the canonical library path, re-read it, and continue. If neither the library file nor a shipped preset exists, report it and offer `list`.
 3. Run the current-schema structural check.
 4. If a syntactically valid project marker exists—even one naming a missing profile—explain that marker-first projects do not use the shared working copy and ask permission to replace the marker with exactly `profile: <slug>`. On approval, **Write** the marker and do not touch the installed `style-guide.md`.
 5. Without a marker, write the checked full profile to `$OUTPUT_DIR/style-guide.md`.
@@ -141,10 +160,11 @@ These are synonyms. They are the explicit “change my skin” flow.
 
 ### `list`
 
-1. Inspect `~/.stack/diagram-design/profiles/` without creating it. If absent or empty, say no saved profiles exist; mention that `default` is created on first save/load.
+1. Inspect `~/.stack/diagram-design/profiles/` without creating it. If absent or empty, say no saved profiles exist; mention that `default` is created on first save/load, and list shipped presets that are not yet in the library.
 2. Consider only filenames whose stem is a valid slug and whose extension is `.md`. Ignore and report other entries.
 3. **Read** each leading profile header and list display name, slug, source URL, and updated date. Mark the profile selected by a valid project marker; otherwise mark the working-copy header selection.
 4. If a header is missing or its slug disagrees with the filename, label the entry invalid rather than trusting it.
+5. For each shipped preset whose slug is not already listed from the library, **Read** `references/presets/<slug>.md` from the installed skill and list it the same way, marked as shipped. A library copy of the same slug wins; do not list both.
 
 ### `show`
 
@@ -156,7 +176,7 @@ These are synonyms. They are the explicit “change my skin” flow.
 
 Re-save the current effective body over an existing named profile.
 
-1. Resolve the target from the supplied valid slug, or from the active valid marker/header. If neither provides one, ask. Refuse `default`.
+1. Resolve the target from the supplied valid slug, or from the active valid marker/header. If neither provides one, ask. Refuse `default`. A shipped preset slug is allowed only as a library copy; never write the packaged file.
 2. Require the canonical target to exist. **Read** its header and preserve `created`; use today's date for `updated`. Ask for changed source URL/notes, otherwise preserve them.
 3. **Read** the effective guide, strip its leading profile header, prepend exactly one fresh target header, and **Write** the target.
 4. Re-read and verify exactly one header and an unchanged body. If the markerless working-copy header names this target, refresh that header over its unchanged body too. Report the updated path.
@@ -171,7 +191,7 @@ Re-save the current effective body over an existing named profile.
 
 ### `delete [slug]`
 
-1. Require and validate an explicit slug. Refuse `default`.
+1. Require and validate an explicit slug. Refuse `default`. A shipped preset slug deletes only the library copy; never the packaged file. After that copy is gone, `load` / `list` find the shipped preset again.
 2. Resolve only the canonical library file and **Read** its header. If absent, report that nothing was deleted.
 3. State whether a project marker or working-copy header currently names it. Confirm deletion immediately before removing the file.
 4. **Bash:** delete only that one validated file after confirmation. Never glob and never remove the profiles directory.

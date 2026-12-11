@@ -18,4 +18,4 @@ Where possible, word the question so “yes” accepts the recommendation. Recom
 
 Look up facts instead of asking the user for information you can find. Use the host's native subagent tool only if available and authorized; otherwise investigate directly. Do not substitute another provider or managed session without authorization. While a fact is still being checked, defer its dependent questions and ask the rest of the frontier. Put decisions, not lookups, to the user.
 
-Finish when there are no unresolved branches in scope, and confirm the shared understanding before any implementation.
+Finish once every in-scope branch is settled and the facts needed for those decisions have been checked. Confirm the shared understanding before any implementation.

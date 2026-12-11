@@ -47,14 +47,15 @@ Do not use this skill when:
   is the recommended starting point (typical dev traffic — AI services,
   package registries — allowed). This is a one-time setup.
 - **`sbx policy reset` is destructive: it deletes the entire local policy
-  store and stops the daemon and every currently running sandbox.** The
-  daemon restarts on the next daemon-backed command. It is not a lightweight way to "start over" or a
-  routine diagnostic step — never propose it as a first troubleshooting
-  move for a single misbehaving rule. Use targeted `sbx policy rm network`
-  (by `--id` or `--resource`) to remove one rule instead; reserve
-  `sbx policy reset` for when the policy store itself needs to be rebuilt
-  from scratch, and warn the user that it will stop running sandboxes
-  before running it.
+  store and restarts the daemon immediately.** Running sandboxes are stopped
+  when the daemon shuts down, and an interactive terminal is then prompted to
+  choose a new global network policy. It is not a lightweight way to "start
+  over" or a routine diagnostic step — never propose it as a first
+  troubleshooting move for a single misbehaving rule. Use targeted
+  `sbx policy rm network` (by `--id` or `--resource`) to remove one rule
+  instead; reserve `sbx policy reset` for when the policy store itself needs
+  to be rebuilt from scratch, and warn the user that it will stop running
+  sandboxes before running it.
 - Add rules with `sbx policy allow network RESOURCES` /
   `sbx policy deny network RESOURCES`. `RESOURCES` is a comma-separated list
   of exact hosts, `*.example.com` single-label wildcards, `**.example.com`
@@ -66,8 +67,11 @@ Do not use this skill when:
   sbx policy deny network ads.example.com
   ```
 - **Deny always wins over allow** for the same hostname/CIDR when both
-  match. An allowed hostname is not checked against CIDR deny rules for its
-  resolved IP.
+  match. A direct connection to an allowed hostname is also checked against
+  CIDR rules for its resolved IP address, and a deny on either takes
+  precedence. Connections through an upstream proxy that resolves the
+  hostname are checked by hostname only. Do not assume the resolved-IP CIDR
+  check applies to that proxy path.
 - A rule applies globally by default. Pass `--sandbox NAME` to scope it to
   one sandbox's local policy instead:
   ```bash
@@ -107,11 +111,22 @@ Do not use this skill when:
   secret; the proxy substitutes the real value on requests to the domains
   the matching kit/binding declares.
   ```bash
-  sbx secret set github                       # interactive prompt
-  sbx secret set anthropic                    # interactive prompt
+  sbx secret set github                       # global by default: every sandbox can use it
+  sbx secret set github --sandbox my-sandbox  # scoped to one sandbox
   ```
-  Have the user enter the value directly. Never retrieve it from their
-  environment, files, or another tool's credential store on their behalf.
+  A service secret is **global by default** — available to every sandbox —
+  so add `--sandbox NAME` whenever only one sandbox should authenticate
+  with it; when recommending a scoped secret, say explicitly that without
+  the flag it would be global. And when explaining this flow, qualify the
+  exposure guarantee:
+  sentinel masking keeps the raw value out of the sandbox **unless** the
+  kit uses OAuth passthrough (see below), so never promise unconditionally
+  that the agent cannot see the token.
+  Prefer the interactive prompt so the value never lands in shell history,
+  and have the user run it in their own terminal. The user supplies the
+  value; never put it in a command you run (it would pass through your
+  context and transcript), and never read it from their environment, files,
+  or other tools' credential stores on their behalf.
   **Storing a secret does not grant network access.** Egress is governed
   separately by `sbx policy`; check the target domain in the intended scope
   before debugging authentication:
@@ -126,8 +141,6 @@ Do not use this skill when:
   merely to bypass an authentication failure. Even with sentinels, the
   agent can exercise the credential's permissions on allowed services —
   restrict token privileges as well as network access.
-- Service secrets are global by default; `--sandbox NAME` scopes one to a
-  single sandbox.
 - **Dynamic secrets** resolve the value on the host at use time instead of
   storing it directly: `--ref` (1Password `op://...` or an AWS Secrets
   Manager ARN — requires an authenticated `op`/`aws` CLI) or `--command`
@@ -166,11 +179,12 @@ Do not use this skill when:
   `--username`) stores **pull** credentials for a container registry, used
   to pull private template images and kit artifacts. **Unlike service
   secrets, registry credentials are host-only by default: they authenticate
-  pulls on the host and are never injected into any sandbox.** Have the user
-  supply the credential through stdin; keep real values out of the command
-  line and shell history.
+  pulls on the host and are never injected into any sandbox.**
+  `--registry` only reads the token from stdin, so hand the command to the
+  user to run in their own terminal; `read -rs` (bash/zsh) keeps the token
+  off screen and out of shell history:
   ```bash
-  sbx secret set --registry ghcr.io --password-stdin
+  read -rs REGISTRY_TOKEN && printf '%s' "$REGISTRY_TOKEN" | sbx secret set --registry ghcr.io --password-stdin; unset REGISTRY_TOKEN
   ```
 - **`--all-sandboxes` and `--sandbox` widen this differently — do not
   confuse them:**
@@ -181,8 +195,8 @@ Do not use this skill when:
     only**.
   - Neither flag: host-pulls-only, injected nowhere.
   ```bash
-  sbx secret set --all-sandboxes --registry ghcr.io --password-stdin
-  sbx secret set --sandbox my-sandbox --registry ghcr.io --password-stdin
+  read -rs REGISTRY_TOKEN && printf '%s' "$REGISTRY_TOKEN" | sbx secret set --all-sandboxes --registry ghcr.io --password-stdin; unset REGISTRY_TOKEN
+  read -rs REGISTRY_TOKEN && printf '%s' "$REGISTRY_TOKEN" | sbx secret set --sandbox my-sandbox --registry ghcr.io --password-stdin; unset REGISTRY_TOKEN
   ```
 - For a registry whose Bearer auth endpoint lives on a different hostname
   than the registry itself, pass `--registry-auth-endpoint` naming the exact
