@@ -128,26 +128,6 @@ func TestLoadSkillFrontmatterAndFiles(t *testing.T) {
 	}
 }
 
-func TestLoadWalkthroughSkill(t *testing.T) {
-	skill, ok := loadCatalog(t).Skill("walkthrough")
-	if !ok {
-		t.Fatal("skill walkthrough not found")
-	}
-	if skill.Name != "walkthrough" || skill.Description == "" {
-		t.Fatalf("unexpected walkthrough metadata: %+v", skill)
-	}
-	want := map[string]bool{
-		"SKILL.md": true, "examples.md": true, "references/schema.md": true,
-		"scripts/validate_walkthrough_json.py": true, "scripts/render_walkthrough.py": true,
-	}
-	for _, file := range skill.Files {
-		delete(want, file)
-	}
-	if len(want) != 0 {
-		t.Errorf("walkthrough files missing: %v", want)
-	}
-}
-
 func TestLoadSkillFoldedDescription(t *testing.T) {
 	cat := loadCatalog(t)
 

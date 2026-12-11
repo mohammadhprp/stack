@@ -59,23 +59,6 @@ before implementing or changing an adapter.** Formats drift.
 
 ## Embedded content
 
-The `spec` skill plans the user's assigned active-sprint Jira tasks and synchronizes
-managed briefs and sprint plans to Notion through `jira` and `ntn`. Its references
-document environment-only project mappings and CLI usage; sync state tracks
-identities and last-written values to preserve manual edits. Jira stays read-only.
-
-The `walkthrough` skill produces `walkthrough.json`, `walkthrough.md`, and self-contained
-`walkthrough.html` under `~/.stack/<project-name>/walkthrough/` for human review
-of PRs, MRs, or local changes. The project name is the Git root basename, falling
-back to the working directory basename outside Git; explicit output paths are supported.
-Its bundled validator checks the content standard and changed-file coverage;
-the renderer generates matching Markdown and responsive, themed HTML from that
-JSON, escaping input and refusing existing outputs without `--force`. It groups related
-implementation, tests, config, and docs by purpose, categorizes each group, and
-uses plain-text Warning, Notice, and Human decision labels without emoji. It
-delivers all sections at once, does not publish or issue an approval verdict,
-and remains separate from the findings-oriented `review` skill.
-
 The `security-audit` skill provides focused security guidance and a six-phase,
 source-first audit workflow with independently verified findings and coverage
 tracking. Its guides and schema live in `references/`, its dependency-free Node.js
@@ -101,7 +84,7 @@ uses the consuming repository's rules and available tools.
 for bundled skills. Local additions
 and safety rules remain: host-native delegation uses discovered model IDs,
 diagram branding stays outside the installation, GitLab evidence is supported,
-and Sentry remains read-only by default. Humanizer is 4.0.0; Diagram Design is
+and Sentry remains read-only by default. Diagram Design is
 2.6.192 with 54 types, updated extraction and layout checks, and local issue drafting. The media
 formatter preserves bytes outside its marked block. Its upstream PolyForm Shield
 license must be reviewed before release; embedded content is not uniformly MIT.
@@ -198,9 +181,8 @@ Empty directories are pruned up to the target root.
 
 ## Build & Test
 
-`go test ./...` also runs the walkthrough scripts' Python standard-library
-regression suite and the security-audit validators' Node.js regression suite under
-`tests/framework/`; Python 3, Git, and Node.js 18+ must be available.
+`go test ./...` also runs the security-audit validators' Node.js regression
+suite under `tests/framework/`; Python 3, Git, and Node.js 18+ must be available.
 The media formatter and skill helpers have regression tests under `tests/framework/`,
 including output preservation, path containment, error privacy, and HTML escaping.
 Packaging tests require PyYAML and skip when it is unavailable; run them explicitly

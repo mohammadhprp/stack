@@ -17,9 +17,9 @@ func TestUpdatedSkillsInstallWithPortableResources(t *testing.T) {
 	var skills []models.Skill
 	for _, id := range []string{
 		"adhd", "agent-browser", "before-and-after", "code-review", "diagram-design", "docker", "docs-writer",
-		"find-docs", "find-skills", "founder", "frontend-design", "grill-with-docs", "humanizer",
+		"find-docs", "find-skills", "founder", "frontend-design", "grill-with-docs",
 		"laravel-best-practices", "merge-risk", "perf-web-optimization", "ponytail",
-		"resolve-merge-conflicts", "sentry", "show-me", "ship", "skill-creator",
+		"resolve-merge-conflicts", "sentry", "ship", "skill-creator",
 		"stack-diagram", "steward", "tdd", "unslop", "yolo",
 	} {
 		skill, ok := cat.Skill(id)
