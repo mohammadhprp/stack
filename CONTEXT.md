@@ -84,10 +84,11 @@ uses the consuming repository's rules and available tools.
 for bundled skills. Local additions
 and safety rules remain: host-native delegation uses discovered model IDs,
 diagram branding stays outside the installation, GitLab evidence is supported,
-and Sentry remains read-only by default. Diagram Design is
-2.6.192 with 54 types, updated extraction and layout checks, and local issue drafting. The media
-formatter preserves bytes outside its marked block. Its upstream PolyForm Shield
-license must be reviewed before release; embedded content is not uniformly MIT.
+and Sentry remains read-only by default. Diagram Design is 2.6.232 with 54 types,
+interactive maps, shipped presets, and local issue drafting. The
+`before-and-after` formatter preserves bytes outside its marked block. That
+skill's PolyForm Shield license must be reviewed before release; embedded
+content is not uniformly MIT.
 
 `framework/` stays at the repository root as the editable content root.
 `go:embed` patterns cannot use `..`, so the embed lives in the root package

@@ -4,6 +4,22 @@ Notable changes to `stack` are recorded here.
 
 ## [Unreleased]
 
+## [v0.3.2] - 2026-12-11
+
+### Added
+
+- Added `code-review` for read-only reviews, `ship` for previewing and publishing approved changes, and `steward` for checking CI and review feedback.
+
+### Changed
+
+- Updated Diagram Design to 2.6.232 with interactive architecture and data-flow maps, three style presets, and Mermaid class, Sankey, and Git graph imports.
+- Refreshed Docker Agent and Sandbox guidance, added Tencent Cloud and Alibaba Cloud icons to Stack Diagram, and clarified the interview and glossary workflow in `grill-with-docs`.
+- Connected `yolo` to the new review and delivery workflows while retaining its approval checkpoints.
+
+### Removed
+
+- Removed `humanizer`, `new-feature`, `review`, `show-me`, `spec`, `untangle-codebase`, and `walkthrough` from the bundled catalog.
+
 ## [v0.3.1] - 2026-12-03
 
 ### Changed
