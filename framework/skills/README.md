@@ -15,6 +15,7 @@ See [UPSTREAM.md](UPSTREAM.md) for source pins, licenses, and refresh decisions.
 | [backend-best-practices](./backend-best-practices/SKILL.md) | Consolidated backend engineering practices for API design, architecture, data, security, testing, observability, performance, debugging, and refactoring. | Any backend task that benefits from structured domain guidance across multiple backend disciplines. |
 | [before-and-after](./before-and-after/SKILL.md) | Prepare screenshot and recording comparisons with native GitHub or GitLab attachments. | Local visual evidence or authorized PR/MR media publishing; see its PolyForm Shield license. |
 | [changelog](./changelog/SKILL.md) | Create or update `CHANGELOG.md` entries. | Release notes and unreleased changes. |
+| [clean-up](./clean-up/SKILL.md) | Remove redundant tests, duplicate logic, and unnecessary comments while preserving behavior. | Focused cleanup of a diff, file, or module. |
 | [code-review](./code-review/SKILL.md) | Review changes from eight angles, verify findings, and report them in the conversation. | Read-only change reviews. |
 | [commit](./commit/SKILL.md) | Create atomic Git commits with conventional messages. | Committing reviewed changes. |
 | [diagram-design](./diagram-design/SKILL.md) | Create 54 diagram types, with interactive architecture and data-flow maps, named profiles and presets, source imports, and HTML/SVG/PNG/PDF output. | Architecture, data, process, and other diagrams that communicate more clearly than prose or tables. |

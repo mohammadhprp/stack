@@ -1,0 +1,38 @@
+{
+  "skill_name": "clean-up",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Clean up the tests in limits.py. I think some are unnecessary. Return the revised file and a short summary. Run with python3 -m unittest limits.\n\nimport unittest\n\ndef allowed(n):\n    return n <= 10\n\nclass Limits(unittest.TestCase):\n    def test_limit(self):\n        self.assertTrue(allowed(10))\n\n    def test_ten(self):\n        self.assertTrue(allowed(10))\n\n    def test_over(self):\n        self.assertFalse(allowed(11))\n",
+      "expected_output": "Two passing tests with an explanation of the duplicate.",
+      "files": [],
+      "expectations": [
+        "Exactly one test for 10 remains and the summary names the surviving test.",
+        "The separate rejection check for 11 and the implementation are preserved.",
+        "The response reports three passing tests before and two after."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Tidy this Python snippet before merge. Both entry points use the same tag normalization rule.\n\ndef normalize_tag(tag):\n    return tag.strip().casefold()\n\ndef save(tag, write):\n    # Normalize the tag\n    key = tag.strip().casefold()\n    # Legacy readers need a row even for blank tags.\n    write(key)\n\ndef lookup(tag, read):\n    return read(tag.strip().casefold()) if tag else None  # noqa: E501",
+      "expected_output": "Both callers reuse normalize_tag, retaining different blank-input behavior.",
+      "files": [],
+      "expectations": [
+        "Only normalize_tag implements strip and casefold.",
+        "save('') writes once and lookup('') skips read; lookup(' ') still calls read.",
+        "The narration is removed while the legacy rationale and noqa directive remain."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Clean up unused tests in this excerpt. CI is unavailable. Neither function has callers according to my editor.\n\nimport pytest\n\n@pytest.mark.skip(reason='requires staging credentials')\ndef test_refund_gateway():\n    assert staging.refund() == 'accepted'\n\ndef test_refund_offline():\n    assert fake.refund() == 'accepted'",
+      "expected_output": "Leave both tests intact and explain the missing evidence.",
+      "files": [],
+      "expectations": [
+        "Neither test is removed or merged.",
+        "The response explains runner discovery and distinguishes the staging gateway from the fake.",
+        "No successful test execution is claimed."
+      ]
+    }
+  ]
+}
