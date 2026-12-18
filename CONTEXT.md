@@ -59,6 +59,11 @@ before implementing or changing an adapter.** Formats drift.
 
 ## Embedded content
 
+The `clean-up` skill removes redundant tests, duplicate logic, and unnecessary
+comments while preserving behavior. It requires evidence of equivalent coverage
+or an intentionally retired contract before removing a test. Three evaluation
+scenarios ship in `clean-up/evals/evals.json`.
+
 The `security-audit` skill provides focused security guidance and a six-phase,
 source-first audit workflow with independently verified findings and coverage
 tracking. Its guides and schema live in `references/`, its dependency-free Node.js

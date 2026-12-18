@@ -4,6 +4,19 @@ Notable changes to `stack` are recorded here.
 
 ## [Unreleased]
 
+## [v0.3.3] - 2026-12-18
+
+### Added
+
+- Added `clean-up` to remove redundant tests, duplicate logic, and unnecessary comments while preserving behavior. It includes three evaluation scenarios.
+
+### Changed
+
+- Updated Diagram Design to 2.6.262 with a problem investigation example and validator, improved SVG sizing, and better PlantUML extraction. Stack Diagram now covers routing multiple edges into the same side of a node.
+- Updated Ponytail to 5.4.0 with boundary checks during reviews. `find-skills` now focuses on requests for installable skills.
+- Refined Laravel guidance for factories, Passport, and Media Library, and Rust guidance for error handling in `main` and reviewing documented behavior.
+- Added checks for unrealistic mocks to `tdd` and `yolo`. `yolo` also preserves worktree files and reports deferred findings.
+
 ## [v0.3.2] - 2026-12-11
 
 ### Added
