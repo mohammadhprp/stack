@@ -519,6 +519,7 @@ Media::setNewOrder([3, 1, 2]); // media IDs in desired order
 ```php
 $media->move($otherModel, 'images');
 $media->copy($otherModel, 'images');
+$media->copyWithConversions($otherModel, 'images'); // copies existing conversions without regenerating them
 ```
 
 ## Events

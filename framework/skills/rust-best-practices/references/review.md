@@ -153,7 +153,8 @@ Rules for each finding:
   the lines, rather than eight findings.
 - **Respect intent.** If something looks deliberate, such as a documented quirk or a
   comment explaining it, mention it under Consider with the trade-off. Don't mark it
-  Must fix.
+  Must fix. A doc comment or README explaining the mechanism is evidence of
+  intent. Put proposed changes to that behavior under Consider.
 - **Keep it proportionate.** For a short file, five to ten findings is plenty. Don't pad
   the list, and don't hide a real bug among style nits.
 - **"What's already good" is required.** It tells the author what to keep and makes the

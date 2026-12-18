@@ -2,7 +2,7 @@
 name: diagram-design
 description: Create publication-ready architecture, software, process, data, and analytical diagrams with interactive maps and reusable style profiles. Use for branded diagrams, architecture change maps, packet structures, procedure charts, or importing draw.io, Mermaid, Excalidraw, or PlantUML. Export HTML, SVG, PNG, or PDF. Use stack-diagram for a cloud-style topology built around technology logos.
 metadata:
-  version: "2.6.232"
+  version: "2.6.262"
 ---
 
 # Diagram Design
@@ -28,7 +28,9 @@ guide is `$OUTPUT_DIR/style-guide.md`. Profiles use
 override paths in upstream examples, including copied-in style-guide procedures.
 
 The bundled Python helpers cover source extraction, SVG/PNG/PDF export,
-geometry verification, installed self-checks, and issue drafting. Other `verify-*.py`, `test-*.py`, `lint-*.py`, and build
+geometry verification, installed self-checks, and issue drafting. For problem-investigation
+diagrams, also run `python3 scripts/verify_problem_investigation.py <file>`.
+Other `verify-*.py`, `test-*.py`, `lint-*.py`, and build
 scripts mentioned by upstream references are repository-maintenance tooling,
 not installed commands. Do not invent their paths or require an upstream checkout.
 Use `scripts/self_check.py` and `scripts/verify_geometry.py` and report their limits. Python 3 runs the stdlib tools;
@@ -108,6 +110,7 @@ When behavior, state, enforcement, or risk carries the meaning, first load [`ref
 | Defenses compensate for prior gaps and residual risk propagates | **Compensating security layers** → Layer stack |
 | Hierarchical, ID-addressable decomposition needing per-block I/O, constraints, and a code link | **Traceable block decomposition** → Tree |
 | One subject progresses through phases, waits, retries, cancellation, and terminal outcomes | **Lifecycle phase map** → State Machine |
+| An agreed problem needs investigation questions, shared information dependencies, and one integration decision | **Problem-investigation decomposition** → Dependency graph |
 
 The pattern owns semantic primitives and its tighter budget; the type owns layout grammar. Use [`references/animation.md`](references/animation.md) only when motion is requested or materially clarifies ordered change; static remains the default.
 

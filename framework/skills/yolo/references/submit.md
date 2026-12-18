@@ -4,6 +4,8 @@ Start with the verified diff, approved criteria, and latest check results. If th
 
 Prepare a concise handoff describing what changed and why, the source task, evidence, and any residual risk. For a PR or MR include the title, draft description, base and head branches, relevant before/after evidence, and any rollback concern. Do not include secrets, private records, or unrelated changes.
 
+Include unresolved review findings under **Deferred items** in the PR or MR draft. Before any requested worktree cleanup, run `git status --porcelain -uall` and check for ignored plan or session files. List anything at risk and obtain explicit instructions for those files. Without a decision, leave the files and worktree intact.
+
 Before acting, show the exact operation and destination:
 
 - **Local handoff** (default): leave changes uncommitted for review.
